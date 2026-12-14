@@ -1,0 +1,25 @@
+{
+    "liveServer.settings.port": 5502,
+    "explorer.sortOrder": "type",
+
+    "html.autoClosingTags": false,
+    "editor.autoClosingBrackets": "never",
+    "editor.autoClosingQuotes": "never",
+
+    // Prevent automatic HTML insertions (e.g. <div>)
+    "editor.snippetSuggestions": "none",
+    "editor.quickSuggestions": {
+        "strings": false,
+        "comments": false,
+        "other": true
+    },
+    "editor.suggestOnTriggerCharacters": true,
+
+    // Disable Emmet auto-expansion in HTML
+    "emmet.triggerExpansionOnTab": false,
+    "emmet.showExpandedAbbreviation": "never",
+
+    // Avoid formatter/auto-format changing content while typing
+    "editor.formatOnType": false,
+    "editor.formatOnSave": false
+}
