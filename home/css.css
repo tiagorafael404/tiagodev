@@ -18,6 +18,7 @@ html {
     scroll-padding-top: 30px;
     padding: 0px;
     overflow-x: hidden;
+    overflow-y: scroll;
     box-sizing: border-box;
     height: 100vh;
     width: 100vw;           /* 100vw e 100vh para 100% da janela */
@@ -30,7 +31,7 @@ body {
 
     width: 100vw;
     min-width: 0;
-    margin: 0;
+    margin: 0px;
     color: var(--text);
     background-color: var(--background);
     background-image:
@@ -103,6 +104,7 @@ body {
 .fakenavbar{
     width: 80%;
     height: 100px;
+    display: none;
 }
 
 .navbar-area{
@@ -118,12 +120,13 @@ body {
     flex-direction: row;
     width: 100%;
     height: 100px;
-    position: absolute;
-    top: 15;
+    position: relative;
+    top: 15px;
     left: 0;
     right: 0;
     margin: auto;
     z-index: 1000;
+    background-color: blue;
     
 }
 
@@ -231,8 +234,9 @@ body {
     display: none;
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     opacity: 1;
 }
 
@@ -280,7 +284,7 @@ body {
     flex-direction: column;
     border: solid 5px #fff;
     border-radius: 25px 25px 25px 25px;
-    margin: 50 auto auto auto;
+    margin: 50px auto auto auto;
 
 }
 
@@ -292,14 +296,14 @@ body {
     align-items: center;
     align-content: center;
     display: flex;
-    margin: 10 auto 10 auto;
+    margin: 10px auto 10px auto;
 
 }
 
 .contact-form{
     height: auto;
     width: auto;
-    margin: 0 50 30 50;
+    margin: 0 50px 30px 50px;
     justify-content: center;
     justify-items: center;
     display: flex;
@@ -318,7 +322,7 @@ body {
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-weight: bold;
     font-size: 25px;
-    margin: 0 auto 10 0;
+    margin: 0 auto 10px 0;
 }
 
 .contact-form input, .contact-form textarea{
@@ -328,7 +332,7 @@ body {
     border: 1px solid #ff0042;
     background-color: rgb(41, 41, 50);
     color: var(--text);
-    margin: auto auto 17 auto;
+    margin: auto auto 17px auto;
 
 }
 
@@ -380,7 +384,7 @@ body {
 .contact .space{
     width: 100px;
     height: 100px;
-    margin: auto auto auto 20;
+    margin: auto auto auto 20px;
 
 }
 
@@ -416,7 +420,7 @@ body {
 
 .contact a{
     color: var(--text);
-    font-size: 30;
+    font-size: 30px;
     font-weight: bold;
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
@@ -442,25 +446,25 @@ body {
     display: flex;
     align-items: center; 
     justify-content: center; 
-    margin: auto 20 30 auto;
+    margin: auto 20px 30px auto;
 }
 
 .contact-more{
 
-    margin: 0 auto 30 auto;
+    margin: 0 auto 30px auto;
 
 }
 
 .contact-phone{
 
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
     text-align: center;
 
 }
 
 .contact-email{
 
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
     text-align: center;
 
 }
@@ -543,9 +547,10 @@ body {
     flex-direction: row-reverse;
     width: 80%;
     height: 318px;
-    margin: 50 auto 100 auto;
+    margin: 50px auto 100px auto;
     position: relative;
     border-radius: 24px;
+    background-color: red;
 
 }
 
@@ -555,7 +560,7 @@ body {
 .part1{
     height: 100%;
     background-size: cover;
-    margin: auto 50 auto 100;
+    margin: auto 50px auto 100px;
     position: relative;
     animation: part1-enter 1s ease-out both;
     display: flex;
@@ -752,7 +757,7 @@ body {
     text-transform: none;
     text-decoration: none;
     list-style: none;
-    margin: 10 20 0 45;
+    margin: 10px 20px 0 45px;
     height: 100%;
 
 }
@@ -762,7 +767,7 @@ body {
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-weight: 500;
     font-size: 20px;
-    margin: 0 auto 10 0;
+    margin: 0 auto 10px 0;
 }
 
 
@@ -789,7 +794,7 @@ body {
 .part2 .subtitle{
     width: 100%;
     height: auto;
-    margin: 10 auto 40 auto;
+    margin: 10px auto 40px auto;
     
 
 
@@ -859,7 +864,7 @@ body {
     background-size: 100% auto;
     background-position: bottom;
     animation: wave-move 8s linear infinite;
-    top: 390;
+    top: 390px;
 
 }
 
@@ -886,7 +891,7 @@ body {
     aspect-ratio: 20/1;
     align-content: center;
     text-align: center;
-    margin: 20 auto 20 auto;
+    margin: 20px auto 20px auto;
 }
 
 .fw div a{
@@ -916,7 +921,7 @@ body {
     flex-direction: row;
     justify-content: space-between;
     width: 80%;
-    margin: auto auto 60 auto;
+    margin: auto auto 60px auto;
     
 }
 
@@ -951,7 +956,7 @@ body {
 .info{
     background-color: #292f5e;
     width: 100%;
-    height: 130;
+    height: 130px;
     border-radius: 0 0 30px 30px;
 
 }
@@ -1001,7 +1006,7 @@ body {
 }
 
 .info li h1{
-    font-size: 50;
+    font-size: 50px;
     display: flex;
     justify-content: center;
     margin: 0 auto 0 auto;
@@ -1012,7 +1017,7 @@ body {
 
 .info li h2{
     display: flex;
-    font-size: 30;
+    font-size: 30px;
     justify-content: center;
     text-align: center;
     align-items: center;
@@ -1035,7 +1040,7 @@ body {
         width: 100%;
         height: auto;
         text-transform: none;
-        margin: 20 auto auto auto;
+        margin: 20px auto auto auto;
         position: relative;
 }
 
@@ -1045,7 +1050,7 @@ body {
     font-weight: bold;
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     text-shadow: 3px 3px 1px #000000;
-    margin: 0 auto 30 auto;
+    margin: 0 auto 30px auto;
     width: 70%;
     align-content: center;
     text-align: center;
@@ -1068,7 +1073,7 @@ body {
 
 .code-skills ul li.skill{
         list-style: none;
-        margin: 02 0 15px 0; /* Espaço entre as linhas */
+        margin: 02px 0 15px 0; /* Espaço entre as linhas */
         width: 45%;
         height: 100%;
         text-transform: none;
@@ -1089,13 +1094,13 @@ body {
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 20px;
     width: 90%;
-    margin: 10 auto 10 auto;
+    margin: 10px auto 10px auto;
     align-items: center;
 }
 
 .code-skills ul li .about{
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    margin: 10 auto 10 auto;
+    margin: 10px auto 10px auto;
     width: 90%;
     font-size: 16px;
     text-align: left;
@@ -1291,7 +1296,7 @@ body {
     align-items: center;
     align-content: center;
     display: flex;
-    margin: 10 auto 0 auto;
+    margin: 10px auto 0 auto;
     
 
 }
@@ -1299,7 +1304,7 @@ body {
 .contact-form{
     height: auto;
     width: auto;
-    margin: 0 50 20 50;
+    margin: 0 50px 20px 50px;
     justify-content: center;
     justify-items: center;
     display: flex;
@@ -1318,7 +1323,7 @@ body {
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-weight: bold;
     font-size: 18px;
-    margin: 0 auto 5 5;
+    margin: 0 auto 5px 5px;
 
 }
 
@@ -1326,7 +1331,7 @@ body {
     height: 50px;
     width: 550px;
     font-weight: bold;
-    margin: auto auto 10 auto;
+    margin: auto auto 10px auto;
     padding: 10px;
     border-radius: 10px;
     font-size: 16px;
@@ -1340,7 +1345,7 @@ body {
     width: 550px;
 
     padding: 10px;
-    margin: auto auto 15 auto;
+    margin: auto auto 15px auto;
     resize: none; /* Impede o redimensionamento */
     box-sizing: border-box;
     border-radius: 10px;
@@ -1374,7 +1379,7 @@ body {
 .contact .space{
     width: 100px;
     height: auto;
-    margin: auto auto auto 20;
+    margin: auto auto auto 20px;
 
 }
 
@@ -1408,7 +1413,7 @@ body {
 
 .contact a{
     color: #fff;
-    font-size: 20;
+    font-size: 20px;
     font-weight: bold;
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 
@@ -1439,20 +1444,20 @@ body {
 
 .contact-more{
 
-    margin: 0 auto 30 auto;
+    margin: 0 auto 30px auto;
 
 }
 
 .contact-phone{
 
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
     text-align: center;
 
 }
 
 .contact-email{
 
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
     text-align: center;
 
 }
@@ -1466,7 +1471,7 @@ body {
     display: flex;
    
 
-    margin: 10 auto 90 auto;
+    margin: 10px auto 90px auto;
     /*margin: 20 auto auto auto; para diminuir o tamanho e deixar um espaço entre o header*/
     position: relative;
 }
@@ -1488,7 +1493,7 @@ body {
     aspect-ratio: 1/1;
     border-radius: 50%;
     height: 90%;
-    margin: auto auto auto 70;
+    margin: auto auto auto 70px;
     
 }
 
@@ -1512,7 +1517,7 @@ body {
     text-transform: none;
     text-decoration: none;
     list-style: none;
-    margin: 30 20 0 45;
+    margin: 30px 20px 0 45px;
 
 }
 
@@ -1540,7 +1545,7 @@ body {
 .part2 .subtitle{
     width: 100%;
     height: auto;
-    margin: 10 auto 40 auto;
+    margin: 10px auto 40px auto;
     
 
 
@@ -1574,7 +1579,7 @@ body {
 }
 
 .fw .title a, .code-skills .title{
-    font-size: 55;
+    font-size: 55px;
     font-weight: bold;
     text-shadow: 3px 3px 1px #000000;
 
@@ -1683,7 +1688,7 @@ body {
     
     .menu2 i{
         display: flex;
-        font-size: 30;
+        font-size: 30px;
         margin: auto 20% auto auto;
         height: 100%;
         align-content: center;
@@ -1701,7 +1706,7 @@ body {
     .menu3{
         display: none;
         width: 100%;
-        height: 300;
+        height: 300px;
         background-color: rgb(16, 16, 16);
         position: absolute;
         border-radius: 0 0 50px 50px;
@@ -1713,7 +1718,7 @@ body {
 
        .menu3 ul li a{
         color: white;
-        font-size: 20;
+        font-size: 20px;
         text-decoration: none;
         text-transform: none;
         width: 150px;
@@ -1732,12 +1737,12 @@ body {
     .menu3 ul{
         height: 50%;
         width: 70%;
-        margin: 30 auto auto auto;
+        margin: 30px auto auto auto;
 
     }
 
     .menu3 li{
-        margin: auto auto 20 auto;
+        margin: auto auto 20px auto;
         text-align: center;
         border-bottom: 2px solid #ffffff;
         height: 40px;
@@ -1756,7 +1761,7 @@ body {
     height: 200px;
     width: 90%;
     background-size: cover;
-    margin: 15 auto 25 auto;
+    margin: 15px auto 25px auto;
     position: relative;
     animation: part1-enter 1s ease-out both;
     display: flex;
@@ -1860,7 +1865,7 @@ body {
         height: 100%;
         margin: auto auto auto auto;
         position: fixed;
-        right: 40;
+        right: 40px;
 }
 
 .part1 .profile-icons .profile-glass-filter{
@@ -1918,7 +1923,7 @@ body {
     .part2{
         height: auto;
         width: 90%;
-        margin: 0 auto 10 auto;
+        margin: 0 auto 10px auto;
         border-radius: 30px 30px 30px 30px;
         border: 2px solid #ff0042;
         animation: part2-enter 1s ease-out both;
@@ -1943,7 +1948,7 @@ body {
         text-transform: none;
         text-decoration: none;
         list-style: none;
-        margin: 20 auto 20 10;
+        margin: 20px auto 20px 10px;
         width: auto;
     }
 
@@ -1951,21 +1956,21 @@ body {
     .part2 .title{
     width: auto;
     height: auto;
-    margin: 0 auto 10 10;
+    margin: 0 auto 10px 10px;
 
     }
  
     .part2 .subtitle{
     width: auto;
     height: auto;
-    margin: 0 auto 10 13;
+    margin: 0 auto 10px 13px;
 
 
     }
     
     .part2 .title a{
         color: #fff;
-        font-size: 26;
+        font-size: 26px;
         font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
         margin: 0 auto 0 0;
         width: auto;
@@ -1974,7 +1979,7 @@ body {
 
     .part2 .subtitle a{
         color: #fff;
-        font-size: 18;
+        font-size: 18px;
         font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
         margin: auto auto auto 0;
         height: auto;
@@ -2036,7 +2041,7 @@ body {
     background-color: #292f5e;
     display: flex;
     flex-direction: column;
-    margin: 40 auto auto auto;
+    margin: 40px auto auto auto;
     border-bottom: 3px var(--muted) solid;
     
 }
@@ -2046,7 +2051,7 @@ body {
     aspect-ratio: 20/1;
     align-content: center;
     text-align: center;
-    margin: 15 auto 15 auto;
+    margin: 15px auto 15px auto;
 }
 
 .fw div a{
@@ -2057,7 +2062,7 @@ body {
 
 .fw .title a{
     color: #fff;
-    font-size: 35;
+    font-size: 35px;
     font-weight: bold;
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     text-shadow: 3px 3px 1px #000000;
@@ -2078,20 +2083,20 @@ body {
 .first{
     width: 100%;
     height: auto;
-    margin: 0 auto 20 auto;
+    margin: 0 auto 20px auto;
 }
 
 .second{
     width: 100%;
     height: auto;
-    margin: 0 auto 20 auto;
+    margin: 0 auto 20px auto;
 
 }
 
 .third{
     width: 100%;
     height: auto;
-    margin: 0 auto 20 auto;
+    margin: 0 auto 20px auto;
 
 }
 
@@ -2106,7 +2111,7 @@ body {
 .info{
     background-color: #292f5e;
     width: 100%;
-    height: 80;
+    height: 80px;
     border-radius: 0 0 30px 30px;
 
 }
@@ -2156,7 +2161,7 @@ body {
 }
 
 .info li h1{
-    font-size: 30;
+    font-size: 30px;
     display: flex;
     justify-content: center;
     margin: 0 auto 0 auto;
@@ -2167,7 +2172,7 @@ body {
 }
 
 .info li h2{
-    font-size: 20;
+    font-size: 20px;
     justify-content: center;
     text-align: center;
     align-items: center;
@@ -2189,8 +2194,9 @@ body {
     display: none;
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     opacity: 1;
 }
 
@@ -2203,14 +2209,17 @@ body {
   
 
 .contact{
-    height: auto;
-    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
     margin: 0 auto auto auto;
     justify-content: center;
     justify-items: center;
     display: none;
     position: fixed;
     top: 0;
+    z-index: 9999;
+    overflow-y: auto;
     background-color: rgba(0, 0, 0, 0.15);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -2263,7 +2272,7 @@ body {
     font-weight: normal;
     font-size: 25px;
     width: 90%;
-    margin: auto auto 5 0;
+    margin: auto auto 5px 0;
 
 }
 
@@ -2271,7 +2280,7 @@ body {
     height: 50px;
     width: 100%;
     font-weight: bold;
-    margin: auto auto 20 auto;
+    margin: auto auto 20px auto;
     padding: 10px;
 
 
@@ -2292,7 +2301,7 @@ body {
     padding: 10px;
     box-sizing: border-box;
     resize: none;
-    margin: auto auto 15 auto;
+    margin: auto auto 15px auto;
     height: 70px;
     width: 100%;
 }
@@ -2309,7 +2318,7 @@ body {
     font-weight: bold;
     font-size: 20px;
     cursor: pointer;
-    margin: auto auto 20 auto;
+    margin: auto auto 20px auto;
 
 }
 
@@ -2324,7 +2333,7 @@ body {
     align-self: center;
     text-align: center;
     display: flex;
-    margin: 15 auto 0 auto;
+    margin: 15px auto 0 auto;
 }
 
 .contact .close{
@@ -2402,31 +2411,31 @@ body {
     text-align: center;
     aspect-ratio: 1;
     height: 40px;
-    margin: 0 20 auto auto;
+    margin: 0 20px auto auto;
 }
 
 
 .contact-more{
 
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
 
 }
 
 .contact-more a{
 
-    font-size: 20;
+    font-size: 20px;
 
 }
 
 .contact-phone{
 
-    margin: 0 auto 8 auto;
+    margin: 0 auto 8px auto;
     text-align: center;
 
 }
 
 .contact-email{
-    margin: 0 auto 10 auto;
+    margin: 0 auto 10px auto;
     text-align: center;
 
 }
@@ -2448,16 +2457,16 @@ body {
         text-transform: none;
         margin: auto;
         position: relative;
-        margin: 20 auto auto auto;
+        margin: 20px auto auto auto;
 }
 
 .code-skills .title{
     color: #fff;
-    font-size: 30;
+    font-size: 30px;
     font-weight: bold;
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     text-shadow: 3px 3px 1px #000000;
-    margin: 0 auto 20 auto;
+    margin: 0 auto 20px auto;
     width: 70%;
     align-content: center;
     text-align: center;
@@ -2480,7 +2489,7 @@ body {
 
 .code-skills ul li.skill{
         list-style: none;
-        margin: 02 0 15px 0; /* Espaço entre as linhas */
+        margin: 02px 0 15px 0; /* Espaço entre as linhas */
         width: 100%;
         height: 100%;
         text-transform: none;
@@ -2501,13 +2510,13 @@ body {
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 20px;
     width: 90%;
-    margin: 10 auto 10 auto;
+    margin: 10px auto 10px auto;
     align-items: center;
 }
 
 .code-skills ul li .about{
     font-family:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    margin: 5 auto 15 auto;
+    margin: 5px auto 15px auto;
     width: 90%;
     font-size: 14px;
     text-align: left;
