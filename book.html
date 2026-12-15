@@ -1,69 +1,710 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Guia de referência para configurar métodos de pagamento com Stripe, Firebase e Cloudflare.">
-  <title>Guia de pagamentos | X2Scale</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1120;
-      color: #e5e7eb;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 48px 20px; }
-    main { width: min(100%, 980px); margin: 0 auto; }
-    header { margin-bottom: 24px; }
-    .eyebrow { color: #60a5fa; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 8px 0; color: #f8fafc; font-size: clamp(2rem, 5vw, 3rem); }
-    header p { margin: 0; color: #aab4c5; line-height: 1.6; }
-    pre { overflow-x: auto; margin: auto auto 50px auto; padding: clamp(18px, 4vw, 32px); border: 1px solid #263449; border-radius: 14px; background: #111a2b; color: #d7e0ed; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
-    .code { display: block; max-height: 500px; overflow-y: auto; padding: 12px 16px; border-radius: 8px; background: #18382f; }
-    @media (max-width: 600px) { body { padding: 32px 14px; } pre { font-size: 12px; } }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tutorial para recriar checkout Stripe, histórico de compras e gestão admin de items.">
+    <title>Guia da Loja: Admin, Items e Checkout</title>
+    <link rel="icon" href="/logo.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fjalla+One|Libre+Baskerville">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fjalla+One|Libre+Baskerville|Poppins">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { overflow-x: clip; background: #f2f3f5; color: #24262d; }
+
+        .book-page {
+            width: min(100% - 40px, 1360px);
+            margin: 32px auto 80px;
+        }
+
+        .book-layout {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            align-items: start;
+            gap: 24px;
+        }
+
+        .book-content {
+            min-width: 0;
+        }
+
+        .book-page h1,
+        .book-page h2,
+        .book-page h3 {
+            font-family: "Fjalla One", sans-serif;
+            font-weight: normal;
+            letter-spacing: 0.01em;
+        }
+
+        .book-hero,
+        .book-section,
+        .book-toc {
+            padding: clamp(22px, 4vw, 40px);
+            border: 1px solid #e3e5e9;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 28px rgba(26, 32, 44, 0.04);
+        }
+
+        .book-hero {
+            margin-bottom: 24px;
+            padding: clamp(28px, 5vw, 52px);
+            border: 0;
+            background: #171a22;
+            color: #fff;
+        }
+
+        .book-eyebrow {
+            margin: 0 0 12px;
+            color: #aebfe7;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .book-hero h1 {
+            max-width: 760px;
+            margin: 0 0 14px;
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1.1;
+        }
+
+        .book-hero p,
+        .book-section p,
+        .book-section li {
+            line-height: 1.65;
+        }
+
+        .book-lead {
+            max-width: 760px;
+            margin: 0;
+            color: #d3d7e1;
+        }
+
+        .book-warning,
+        .book-tip,
+        .book-danger {
+            margin: 16px 0;
+            padding: 14px 16px;
+            border-left: 4px solid #4070f4;
+            border-radius: 8px;
+            background: #f3f6ff;
+            color: #24262d;
+            line-height: 1.6;
+        }
+
+        .book-warning {
+            border-color: #b42318;
+            background: #fff4f2;
+        }
+
+        .book-danger {
+            border-color: #b42318;
+            background: #fff4f2;
+        }
+
+        .book-toc {
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 22px 18px;
+        }
+
+        .book-section h2 {
+            margin: 0 0 14px;
+        }
+
+        .book-toc h2 {
+            display: inline;
+            font-size: 20px;
+        }
+
+        .book-toc summary {
+            cursor: pointer;
+            color: #24262d;
+        }
+
+        .book-toc p {
+            margin: 10px 0 16px;
+            color: #626873;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .book-toc ol {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: chapter;
+        }
+
+        .book-toc li {
+            counter-increment: chapter;
+        }
+
+        .book-toc li a {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            height: 100%;
+            padding: 9px 10px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: #f8f9fb;
+            color: #303846;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+            text-decoration: none;
+        }
+
+        .book-toc li a::before {
+            content: counter(chapter, decimal-leading-zero);
+            color: #3156a8;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .book-toc li a:hover {
+            border-color: #9eb4df;
+            background: #eff4ff;
+        }
+
+        .book-overview {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .book-page .book-overview a {
+            padding: 14px 16px;
+            border: 1px solid #454b59;
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .book-page .book-overview a:hover {
+            border-color: #9bb9ff;
+            color: #fff;
+            background: #252c3b;
+        }
+
+        .book-overview span {
+            display: block;
+            margin-bottom: 4px;
+            color: #aebfe7;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .book-section {
+            margin-bottom: 24px;
+            scroll-margin-top: 20px;
+        }
+
+        .book-section h2 {
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8edf7;
+            font-size: clamp(25px, 3vw, 32px);
+            line-height: 1.2;
+        }
+
+        .book-section h3 {
+            margin: 38px 0 16px;
+            padding: 13px 16px;
+            border-left: 4px solid #527bd3;
+            border-radius: 0 8px 8px 0;
+            background: #f3f6fc;
+            color: #23375d;
+            font-size: 21px;
+            line-height: 1.35;
+        }
+
+        .book-section h4 {
+            margin: 28px 0 10px;
+            color: #23375d;
+            font-size: 15px;
+        }
+
+        .book-section h2 + h3 {
+            margin-top: 18px;
+        }
+
+        .book-section p {
+            margin: 14px 0;
+        }
+
+        .book-section > h2 + p {
+            color: #555f70;
+            font-size: 16px;
+        }
+
+        .book-section ul,
+        .book-section ol {
+            padding-left: 24px;
+        }
+
+        .book-section li + li {
+            margin-top: 12px;
+        }
+
+        .book-section ol {
+            padding-left: 28px;
+        }
+
+        .book-section ol > li {
+            padding-left: 8px;
+        }
+
+        .book-section ol > li::marker {
+            color: #3156a8;
+            font-weight: 700;
+        }
+
+        .book-page a {
+            color: #1d4ed8;
+            text-underline-offset: 3px;
+        }
+
+        .book-page a:hover {
+            color: #163ba3;
+        }
+
+        .book-page :focus-visible {
+            outline: 3px solid #527bd3;
+            outline-offset: 3px;
+        }
+
+        .book-page code,
+        .book-page pre {
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        .book-page code {
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: #f1f1f1;
+            overflow-wrap: anywhere;
+        }
+
+        .book-page pre {
+            overflow-x: auto;
+            margin: 18px 0;
+            padding: 20px;
+            border-radius: 9px;
+            background: #171923;
+            color: #f2f2f2;
+            line-height: 1.55;
+            white-space: pre;
+            overflow-wrap: normal;
+        }
+
+        .book-page pre code {
+            padding: 0;
+            background: transparent;
+            color: inherit;
+        }
+
+        .placeholder {
+            color: #ffd166;
+            font-weight: 700;
+        }
+
+        .book-table-wrap {
+            overflow-x: auto;
+            margin: 18px 0;
+            border: 1px solid #dfe4ed;
+            border-radius: 10px;
+        }
+
+        .book-page table {
+            width: 100%;
+            min-width: 580px;
+            border-collapse: collapse;
+        }
+
+        .book-page th,
+        .book-page td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e7eaf0;
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .book-page th {
+            background: #f3f6fc;
+            color: #23375d;
+        }
+
+        .book-page tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .book-tree {
+            font-size: 14px;
+        }
+
+        .book-section details {
+            margin: 18px 0;
+            padding: 15px 18px;
+            border: 1px solid #dfe4ed;
+            border-radius: 10px;
+            background: #f8f9fc;
+        }
+
+        .book-section summary {
+            cursor: pointer;
+            color: #23375d;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .book-section details[open] summary {
+            margin-bottom: 12px;
+        }
+
+        .book-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            .book-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .book-toc {
+                position: static;
+                max-height: none;
+            }
+
+            .book-toc ol {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .book-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .book-page {
+                width: min(100% - 24px, 1360px);
+                margin-top: 20px;
+            }
+
+            .book-hero,
+            .book-section,
+            .book-toc {
+                padding: 22px;
+            }
+
+            .book-tree {
+                font-size: 12px;
+            }
+
+            .book-table-wrap::before {
+                content: "Desliza para ver a tabela completa →";
+                position: sticky;
+                left: 0;
+                display: block;
+                width: fit-content;
+                padding: 8px 12px;
+                color: #555f70;
+                font-size: 12px;
+            }
+        }
+
+        @media print {
+            .book-page {
+                width: 100%;
+                margin: 0;
+            }
+
+            .book-hero,
+            .book-section,
+            .book-toc {
+                box-shadow: none;
+            }
+
+            .book-layout {
+                display: block;
+            }
+
+            .book-toc {
+                position: static;
+                max-height: none;
+                overflow: visible;
+                margin-bottom: 20px;
+            }
+
+            .book-page a {
+                color: #111;
+            }
+
+            .book-hero {
+                color: #111;
+                background: #fff;
+                border: 1px solid #ddd;
+            }
+
+            .book-lead,
+            .book-eyebrow,
+            .book-overview span {
+                color: #333;
+            }
+
+            .book-page pre {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+        }
+    </style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="eyebrow">X2Scale · documentação</div>
-      <h1>Guia de pagamentos</h1>
-      <p>Referência para criar e integrar métodos de pagamento com Stripe, Firebase e Cloudflare. O conteúdo abaixo reúne as instruções e exemplos completos.</p>
-    </header>
-    <pre><code>Sistema de compras com cloudflare + stripe:
+    <main class="book-page">
+        <a class="book-back" href="/admin/">Voltar ao painel admin</a>
 
-stripe.com:
-criar uma API Key, em restricted keys
-o nome da key nao interessa, apenas a chave vai ser usada
-tipos de pagamento em: checkout &gt; payment methods
+        <header class="book-hero">
+            <p class="book-eyebrow">Manual da loja · Vazerk</p>
+            <h1>Guia para criar e gerir a tua loja</h1>
+            <p class="book-lead">
+                Aprende como estão organizados os ficheiros e segue os passos para recriar o painel,
+                configurar pagamentos e publicar uma loja baseada neste projeto.
+            </p>
+            <div class="book-overview" aria-label="Acessos rápidos">
+                <a href="#estrutura"><span>Começar</span>Organizar os ficheiros →</a>
+                <a href="#cloudflare"><span>Configurar</span>Criar a base de dados →</a>
+                <a href="#checklist"><span>Confirmar</span>Testar antes de publicar →</a>
+            </div>
+            <div class="book-warning">
+                <strong>Antes de copiar:</strong> este projeto tem valores específicos do Vazerk.
+                Tudo o que aparecer como <code>__PLACEHOLDER__</code> tem de ser substituído pelo valor do novo site.
+                Nunca copies tokens, IDs de projeto, URLs, domínios ou IDs de base de dados do Vazerk para outro site.
+            </div>
+        </header>
 
-firebase:
-criar projeto com nome do site
-criar app com o nome do site (vazerk-app)
-copiar a configuracao do SDK em Config e colocar em um arquivo firebase-config.js no site:
+        <div class="book-layout">
+        <nav class="book-toc" aria-labelledby="book-toc-title">
+            <details open>
+            <summary><h2 id="book-toc-title">Índice do guia</h2></summary>
+            <p>Escolhe um tema para ir diretamente aos passos e exemplos.</p>
+            <ol>
+                <li><a href="#arquitetura">Como o sistema funciona</a></li>
+                <li><a href="#estrutura">Estrutura de pastas e ficheiros</a></li>
+                <li><a href="#github-pages">Publicar no Cloudflare</a></li>
+                <li><a href="#firebase">Firebase Auth e Firestore</a></li>
+                <li><a href="#cloudflare">Worker, D1 e migrations</a></li>
+                <li><a href="#payments">Stripe Checkout e histórico de compras</a></li>
+                <li><a href="#uids">Acesso por UID de administrador</a></li>
+                <li><a href="#frontend">Montar as páginas admin</a></li>
+                <li><a href="#create-edit">Criar e editar items</a></li>
+                <li><a href="#images">Como funcionam as imagens em /p</a></li>
+                <li><a href="#tokens">Tokens, segredos e segurança</a></li>
+                <li><a href="#checklist">Testes e publicação</a></li>
+                <li><a href="#terminal">Comandos e pedidos ao Copilot</a></li>
+                <li><a href="#placeholders">Lista de valores para substituir</a></li>
+            </ol>
+            </details>
+        </nav>
 
-<div class="code">
-const firebaseConfig = {
-  apiKey: 
-  authDomain: 
-  projectId: 
-  storageBucket: 
-  messagingSenderId:   
-  appId: 
-  measurementId: 
-};
-</div>
+        <div class="book-content">
+        <section class="book-section" id="arquitetura">
+            <h2>1. Como o sistema funciona</h2>
+            <p>O painel é uma aplicação estática; a autorização e as alterações aos dados acontecem no servidor, não no HTML.</p>
+            <pre><code>Navegador
+  ├─ Firebase Auth: inicia sessão e fornece um ID token
+  ├─ /admin/items/: formulários para listar, criar e editar
+  └─ items-api.js: envia pedidos ao Cloudflare Worker
+         ├─ valida o token Firebase e o UID do admin
+         ├─ lê e grava products em Cloudflare D1
+         └─ usa o GitHub API para gravar/remover imagens em /p/</code></pre>
+            <p>
+                O endpoint <code>GET /products</code> devolve os items públicos do D1. A compra envia IDs/quantidades
+                para o Worker, que procura os preços atuais no catálogo e cria a sessão Stripe. Um webhook assinado
+                regista a compra paga em D1. Os pedidos de gestão usam <code>Authorization: Bearer ID_TOKEN</code> e
+                passam por <code>authorizeAdmin()</code> no <a href="worker.js">worker.js</a>.
+            </p>
+            <div class="book-danger">
+                <strong>Limite importante do sistema atual:</strong> os ficheiros HTML em <code>/admin/</code> são
+                estáticos e podem ser abertos por URL. O link Admin fica escondido para utilizadores não autorizados,
+                mas isso não protege a página. As APIs administrativas de leitura e escrita no Worker estão protegidas.
+                Se quiseres impedir
+                até a visualização das páginas, acrescenta Cloudflare Access ou uma camada server-side; não confies
+                apenas em esconder links ou elementos com JavaScript.
+            </div>
+            <p>
+                O histórico em <a href="orders.html">orders.html</a> é o histórico do utilizador autenticado.
+                A página <a href="admin/payments/index.html">admin/payments/index.html</a> mostra os checkouts pagos a
+                administradores. A página <a href="admin/orders.html">admin/orders.html</a> continua vazia e não
+                oferece gestão de processamento ou entrega de pedidos.
+            </p>
+        </section>
 
-Em Authentication, criar metodo de login com Google
-Em configracoes, Em Dominios Autorizados, adicionar todos os dominios do site possiveis, incluisive &quot;localhost&quot;
+        <section class="book-section" id="estrutura">
+            <h2>2. Estrutura de pastas e ficheiros</h2>
+            <p>Começa por organizar o projeto em três partes: páginas e scripts na raiz, painel em <code>admin/</code> e imagens de produtos em <code>p/</code>. As migrations ficam em <code>migrations/</code> e o Worker na raiz.</p>
+            <details>
+                <summary>Ver exemplo completo da estrutura de pastas</summary>
+            <pre class="book-tree"><code>site/
+├── index.html
+├── item.html
+├── item-page.js
+├── items.json                 # catálogo antigo/alternativo, se ainda for usado
+├── firebase-config.js         # configuração pública do Firebase Web
+├── cloudflare.js              # cria sessões Stripe a partir do browser
+├── cart.js                    # carrinho Firestore e chamada de checkout
+├── navbar.js                  # login, logout e estado do link Admin
+├── shared-modals.js           # modal de conta; contém .account-admin
+├── worker.js                  # API Cloudflare Worker
+├── wrangler.toml              # configuração local do Worker e binding D1
+├── firestore.rules            # regras Firestore, se a loja usar Firestore
+├── book.html                  # este tutorial de referência
+├── orders.html                # histórico de compras do utilizador
+├── orders.js                  # consulta segura do histórico
+├── order-details.html
+├── order-details.js
+├── success.html
+├── cancel.html
+├── migrations/
+│   ├── 0001_create_orders.sql
+│   ├── 0002_create_products.sql
+│   ├── 0003_create_product_image_sequence.sql
+│   ├── 0004_create_product_id_sequence.sql
+│   └── 0005_add_payment_buyer_details.sql
+├── admin/
+│   ├── index.html             # entrada do painel
+│   ├── payments/
+│   │   ├── index.html         # lista administrativa de pagamentos
+│   │   ├── payments.js
+│   │   ├── payment-details.html
+│   │   └── payment-details.js
+│   └── items/
+│       ├── index.html         # lista e formulário de criação
+│       ├── items.js           # carrega lista e abre edição
+│       ├── items-api.js       # cliente HTTP para o Worker
+│       ├── edit.html          # formulário de edição
+│       └── edit.js            # lógica de edição, remoção e imagens
+└── p/
+    └── __ITEM_ID__/
+        ├── 01.jpg
+        └── 02.webp</code></pre>
+            </details>
+            <details>
+                <summary>Consultar a função de cada ficheiro</summary>
+            <div class="book-table-wrap" role="region" aria-label="Função dos ficheiros" tabindex="0">
+                <table>
+                    <thead>
+                        <tr><th>Ficheiro</th><th>Responsabilidade</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><a href="admin/index.html">admin/index.html</a></td><td>Página inicial do painel e ligações para ferramentas.</td></tr>
+                        <tr><td><a href="admin/items/index.html">admin/items/index.html</a></td><td>Lista de items e formulário de criação.</td></tr>
+                        <tr><td><a href="admin/items/items.js">admin/items/items.js</a></td><td>Renderiza a lista e encaminha para a edição do item selecionado.</td></tr>
+                        <tr><td><a href="admin/items/edit.html">admin/items/edit.html</a></td><td>Estrutura e estilos do formulário de edição.</td></tr>
+                        <tr><td><a href="admin/items/edit.js">admin/items/edit.js</a></td><td>Carrega, valida, guarda, remove e apaga items.</td></tr>
+                        <tr><td><a href="admin/items/items-api.js">admin/items/items-api.js</a></td><td>Adiciona o token Firebase e chama as rotas do Worker.</td></tr>
+                        <tr><td><a href="cloudflare.js">cloudflare.js</a></td><td>Cliente de checkout: envia item/carrinho e ID token, sem guardar a chave Stripe.</td></tr>
+                        <tr><td><a href="orders.js">orders.js</a></td><td>Mostra ao utilizador autenticado apenas as encomendas da sua conta.</td></tr>
+                        <tr><td><a href="order-details.js">order-details.js</a></td><td>Carrega o detalhe de uma encomenda pertencente ao utilizador autenticado.</td></tr>
+                        <tr><td><a href="worker.js">worker.js</a></td><td>Autorização, regras de validação, D1 e operações do GitHub API.</td></tr>
+                        <tr><td><a href="wrangler.toml">wrangler.toml</a></td><td>Nome do Worker, variáveis públicas e ligação à base D1.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            </details>
+            <p>
+                Mantém o cliente do navegador (<code>items-api.js</code>) separado do Worker. O navegador nunca deve
+                receber um token privado de GitHub, uma chave de Admin SDK Firebase ou uma credencial da Cloudflare.
+            </p>
+        </section>
 
-No SQL, criar uma banco de dados no FireStore
+        <section class="book-section" id="github-pages">
+            <h2>3. Publicar o site no Cloudflare</h2>
+            <p><strong>Objetivo:</strong> guardar o código no GitHub e publicar o site e o Worker no Cloudflare. O GitHub é o repositório; o Cloudflare serve a aplicação aos visitantes.</p>
+            <h3>Passo a passo</h3>
+            <ol>
+                <li><strong>No GitHub:</strong> cria ou escolhe o repositório e envia os ficheiros do site. Confirma qual é a branch de produção, por exemplo <code>main</code>.</li>
+                <li><strong>No projeto:</strong> configura o <code>wrangler.toml</code> com o nome do Worker, o ficheiro <code>worker.js</code> e a pasta de assets. Se os ficheiros públicos estiverem na raiz, usa <code>.assetsignore</code> para impedir a publicação de ficheiros internos. O ficheiro deste projeto usa uma lista de inclusão: acrescenta aí novos ficheiros públicos criados na raiz.</li>
+                <li><strong>No Cloudflare:</strong> em <strong>Workers &amp; Pages</strong>, cria uma aplicação Worker ligada ao repositório e escolhe a branch de produção. Para esta configuração, usa <code>npx wrangler deploy</code> como comando de deploy.</li>
+                <li><strong>Antes de mudar o domínio:</strong> abre o endereço <code>workers.dev</code> e confirma que as páginas, imagens e funcionalidades necessárias funcionam.</li>
+                <li><strong>Quando estiver pronto:</strong> adiciona o domínio em <strong>Workers &amp; Pages → Worker → Settings → Domains &amp; Routes</strong> e segue as instruções do Cloudflare. Verifica também <code>www</code>, HTTPS e eventuais registos de email antes de alterar o DNS.</li>
+                <li><strong>Para atualizar:</strong> faz commit e push para a branch ligada. Confirma no Cloudflare que o build terminou com sucesso antes de verificar o site.</li>
+            </ol>
+            <div class="book-warning">
+                <strong>Loja em funcionamento?</strong> Não mudes o domínio antes de testar a nova publicação.
+                O GitHub Pages não permite usá-lo para alojar uma loja de comércio eletrónico.
+            </div>
+        </section>
 
-Nas regras, colocar como default para compras e carrinho:
-<div class="code">
-
-rules_version = &#39;2&#39;;
+        <section class="book-section" id="firebase">
+            <h2>4. Firebase Auth e Firestore</h2>
+            <p><strong>Objetivo:</strong> permitir que os clientes iniciem sessão e, se necessário, guardar o carrinho no Firestore.</p>
+            <h3>Configurar o login</h3>
+            <ol>
+                <li>Cria um projeto Firebase para o novo site. Decide se queres separar os utilizadores deste site ou reutilizar deliberadamente um projeto existente.</li>
+                <li>Em <strong>Authentication → Sign-in method</strong>, ativa o fornecedor usado pelo login. Este site usa Google Sign-In.</li>
+                <li>Em <strong>Authentication → Settings → Authorized domains</strong>, adiciona o domínio publicado e o domínio de teste local.</li>
+                <li>Regista uma aplicação Web Firebase e coloca a configuração pública em <code>/firebase-config.js</code>.</li>
+                <li>Carrega Firebase App e Firebase Auth antes de <code>navbar.js</code> e antes de tentar operações que peçam um ID token.</li>
+            </ol>
+            <p>
+                O exemplo antigo de <code>bookextra.odg</code> declara <code>const firebaseConfig</code>, mas o código
+                atual lê <code>window.FirebaseConfig</code>. Mantém o nome/global esperado ou adapta
+                <code>navbar.js</code>; se não coincidirem, o login não inicializa.
+            </p>
+            <p>Forma do ficheiro público de configuração (substitui todos os valores):</p>
+            <pre><code>window.FirebaseConfig = {
+  apiKey: "<span class="placeholder">__FIREBASE_WEB_API_KEY__</span>",
+  authDomain: "<span class="placeholder">__FIREBASE_PROJECT_ID__</span>.firebaseapp.com",
+  projectId: "<span class="placeholder">__FIREBASE_PROJECT_ID__</span>",
+  storageBucket: "<span class="placeholder">__FIREBASE_STORAGE_BUCKET__</span>",
+  messagingSenderId: "<span class="placeholder">__FIREBASE_SENDER_ID__</span>",
+  appId: "<span class="placeholder">__FIREBASE_WEB_APP_ID__</span>"
+};</code></pre>
+            <div class="book-tip">
+                <strong>Esta configuração Web é pública por natureza.</strong> Não coloques aqui uma chave privada.
+                Restringe a API key por referer/domínio e APIs no Google Cloud. A segurança administrativa não depende
+                de esconder a <code>apiKey</code>; depende da validação do ID token e do UID no Worker.
+            </div>
+            <p>
+                Se a loja guardar o carrinho no Firestore, cria a base em <strong>Firestore Database</strong> na Firebase
+                Console e aplica regras próprias em <a href="firestore.rules">firestore.rules</a>. Firestore é uma base
+                <strong>NoSQL</strong> (não SQL): as regras atuais limitam cada utilizador ao seu próprio caminho
+                <code>/users/{userId}/cartItems/{itemId}</code> e
+                <code>/users/{userId}/pendingCartCheckouts/{sessionId}</code>. Os registos pendentes são limpos quando
+                o utilizador regressa e a sessão está concluída ou expirada. A limpeza agendada descrita na secção 5.2
+                também pode tratá-los sem o regresso do utilizador, depois de configurada.
+                Products e orders deste sistema ficam em D1, não no Firestore.
+                Publica as regras atualizadas antes de ativar o checkout do carrinho.
+            </p>
+            <details>
+                <summary>Regra Firestore atual para o carrinho</summary>
+                <p>Usa-a apenas se o carrinho tiver exatamente estes campos e tipos; adapta as regras se o modelo mudar.</p>
+                <pre><code>rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -74,16 +715,17 @@ service cloud.firestore {
       allow create, update: if request.auth != null
         &amp;&amp; request.auth.uid == userId
         &amp;&amp; request.resource.data.keys().hasOnly([
-          &#39;productId&#39;,
-          &#39;optionId&#39;,
-          &#39;quantity&#39;,
-          &#39;updatedAt&#39;
+          'productId',
+          'optionId',
+          'quantity',
+          'updatedAt',
+          'cartEntryId'
         ])
         &amp;&amp; request.resource.data.keys().hasAll([
-          &#39;productId&#39;,
-          &#39;optionId&#39;,
-          &#39;quantity&#39;,
-          &#39;updatedAt&#39;
+          'productId',
+          'optionId',
+          'quantity',
+          'updatedAt'
         ])
         &amp;&amp; request.resource.data.productId is string
         &amp;&amp; (request.resource.data.optionId == null
@@ -91,398 +733,728 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.quantity is int
         &amp;&amp; request.resource.data.quantity &gt;= 1
         &amp;&amp; request.resource.data.quantity &lt;= 99
-        &amp;&amp; request.resource.data.updatedAt is timestamp;
+        &amp;&amp; request.resource.data.updatedAt is timestamp
+        &amp;&amp; (!('cartEntryId' in request.resource.data)
+          || (request.resource.data.cartEntryId is string
+            &amp;&amp; request.resource.data.cartEntryId.size() &lt;= 100));
+    }
+
+    match /users/{userId}/pendingCartCheckouts/{sessionId} {
+      allow read, delete: if request.auth != null &amp;&amp; request.auth.uid == userId;
+      allow create: if request.auth != null
+        &amp;&amp; request.auth.uid == userId
+        &amp;&amp; sessionId.matches('cs_(test|live)_[A-Za-z0-9]+')
+        &amp;&amp; request.resource.data.keys().hasOnly(['items', 'expiresAt'])
+        &amp;&amp; request.resource.data.keys().hasAll(['items'])
+        &amp;&amp; (!('expiresAt' in request.resource.data)
+          || request.resource.data.expiresAt is timestamp)
+        &amp;&amp; request.resource.data.items is list
+        &amp;&amp; request.resource.data.items.size() &gt; 0
+        &amp;&amp; request.resource.data.items.size() &lt;= 100;
     }
   }
-}
-</div>
+}</code></pre>
+            </details>
+        </section>
 
+        <section class="book-section" id="cloudflare">
+            <h2>5. Cloudflare Worker, D1 e migrations</h2>
+            <p><strong>Objetivo:</strong> criar uma base de dados para produtos e encomendas e ligá-la ao Worker da nova loja.</p>
+            <h3>Variáveis e bindings do Vazerk</h3>
+            <p>As variáveis configuram o Worker; os secrets guardam valores privados. Os bindings ligam-no a recursos.</p>
+            <div class="book-table-wrap" role="region" aria-label="Variáveis e secrets" tabindex="0">
+                <table>
+                    <thead><tr><th>Runtime variable ou secret</th><th>Para que serve</th><th>Sem ele</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>ADMIN_UIDS</code></td><td>Identifica os administradores.</td><td>As funções de administração ficam inacessíveis.</td></tr>
+                        <tr><td><code>FIREBASE_PROJECT_ID</code></td><td>Identifica o projeto Firebase do Vazerk.</td><td>Falham a autenticação no Worker e a limpeza automática do carrinho.</td></tr>
+                        <tr><td><code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code></td><td>Identifica a conta de serviço usada na limpeza.</td><td>A limpeza automática não acede ao Firestore.</td></tr>
+                        <tr><td><code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code></td><td>Autentica essa conta de serviço.</td><td>A limpeza automática não acede ao Firestore.</td></tr>
+                        <tr><td><code>STRIPE_ELEMENTS_ENABLED</code></td><td>Ativa o pagamento Elements no site.</td><td>O checkout usa a página alojada na Stripe.</td></tr>
+                        <tr><td><code>STRIPE_PUBLISHABLE_KEY</code></td><td>Inicializa a Stripe no pagamento Elements.</td><td>Com Elements ativo, não é possível iniciar o checkout.</td></tr>
+                        <tr><td><code>stripe_secret_key</code></td><td>Permite ao Worker criar e verificar pagamentos na Stripe; usar este nome também nos futuros sites.</td><td>O checkout e a verificação de pagamentos falham.</td></tr>
+                        <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Confirma que as notificações de pagamento vêm da Stripe.</td><td>As notificações são recusadas e as encomendas não são registadas pelo webhook.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="book-table-wrap" role="region" aria-label="Bindings" tabindex="0">
+                <table>
+                    <thead><tr><th>Binding</th><th>Para que serve</th><th>Sem ele</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>vazerk_d1</code></td><td>Liga o Worker à base D1 de produtos e encomendas.</td><td>Falham o catálogo, as encomendas e a limpeza automática do carrinho.</td></tr>
+                        <tr><td><code>ASSETS</code></td><td>Liga o Worker aos ficheiros estáticos do site; é configurado em <code>wrangler.toml</code>.</td><td>O Worker não consegue servir esses ficheiros.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Não partilhes os valores dos secrets nem os coloques no código.</p>
+            <h3>5.1 Criar a D1 e ligar o binding</h3>
+            <ol>
+                <li>No terminal, inicia sessão no Cloudflare e cria a base com os comandos abaixo.</li>
+                <li>Copia o <code>database_id</code> apresentado e configura o <code>wrangler.toml</code> com o nome e o ID da base.</li>
+                <li>Garante que o nome do binding no TOML é igual ao usado no Worker. Neste exemplo é <code>yoursite_d1</code>; se mudares o nome, altera também as referências no código.</li>
+            </ol>
+            <pre><code>npx wrangler login
+npx wrangler d1 create <span class="placeholder">__D1_DATABASE_NAME__</span></code></pre>
+            <p>
+                O comando devolve um <code>database_id</code>. Copia-o para o <a href="wrangler.toml">wrangler.toml</a>:
+            </p>
+            <pre><code>name = "<span class="placeholder">__WORKER_NAME__</span>"
+main = "worker.js"
+compatibility_date = "<span class="placeholder">__DATA_COMPATIVEL_COM_WRANGLER__</span>"
 
-cloudflare.com:
-build &gt; workers &amp; pages
+[vars]
+FIREBASE_PROJECT_ID = "<span class="placeholder">__FIREBASE_PROJECT_ID__</span>"
 
-em variables e secrets, adicionar:
-- tipo: viariavel; nome: FIREBASE_PROJECT_ID, value: id do projeto do firebase (exemplo: vazerk-61e39)
-- tipo: secret; nome: nome do site; value: chave api do stripe; value encrypted
+[[d1_databases]]
+binding = "yoursite_d1"
+database_name = "<span class="placeholder">__D1_DATABASE_NAME__</span>"
+database_id = "<span class="placeholder">__D1_DATABASE_ID__</span>"</code></pre>
+            <p>
+                <code>FIREBASE_PROJECT_ID</code> não é um segredo. A D1 contém os produtos e sequências; neste Worker
+                o mesmo binding também é usado pela parte de encomendas.
+            </p>
 
-Edit Code &gt; worker.js: usar codigo como referencia:
-<div class="code">
+            <h3>5.2 Preparar as migrations</h3>
+            <p>
+                Para um Worker apenas de catálogo/admin, a base precisa pelo menos das tabelas <code>products</code>,
+                <code>product_image_sequence</code>, <code>product_id_sequence</code> e
+                <code>product_id_reservations</code>. Podes começar pela estrutura do migration
+                <a href="migrations/0002_create_products.sql">0002_create_products.sql</a>:
+            </p>
+            <pre><code>CREATE TABLE IF NOT EXISTS products (
+    site_origin TEXT NOT NULL,
+    product_id TEXT NOT NULL,
+    product_json TEXT NOT NULL CHECK (json_valid(product_json)),
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (site_origin, product_id)
+);</code></pre>
+            <ul>
+                <li>Cria uma migration própria para a tabela <code>product_image_sequence</code>, baseada em <a href="migrations/0003_create_product_image_sequence.sql">0003_create_product_image_sequence.sql</a>.</li>
+                <li>Cria a migration de <code>product_id_sequence</code> e <code>product_id_reservations</code>, baseada em <a href="migrations/0004_create_product_id_sequence.sql">0004_create_product_id_sequence.sql</a>.</li>
+                <li>Se for uma D1 vazia só para items, numera as tuas migrations em sequência e confirma que a criação de <code>products</code> vem antes da migration que calcula o máximo de IDs.</li>
+                <li>Se ativares checkout e histórico de compras, cria a tabela <code>orders</code> com a migration <a href="migrations/0001_create_orders.sql">0001_create_orders.sql</a>. Sem checkout/orders, essa tabela é dispensável.</li>
+            </ul>
+            <div class="book-warning">
+                A migration <code>0002_create_products.sql</code> deste repositório inclui INSERTs com items do Vazerk.
+                Não copies esses dados de exemplo para uma loja nova. Copia apenas o esquema ou escreve uma migration
+                limpa para o catálogo novo.
+            </div>
+            <p>Aplica as migrations à base remota e verifica o resultado:</p>
+            <pre><code>npx wrangler d1 migrations apply <span class="placeholder">__D1_DATABASE_NAME__</span> --remote
+npx wrangler d1 migrations list <span class="placeholder">__D1_DATABASE_NAME__</span> --remote</code></pre>
 
-let jwksCache = null;
-let jwksCacheExpiry = 0;
+            <h4>Limpeza automática dos checkouts do carrinho Vazerk</h4>
+            <p>
+                O Worker verifica diariamente até dez registos, usando a data de criação guardada pelo Firestore,
+                incluindo documentos antigos sem campo de data. Com muitos registos, uma volta completa pode demorar
+                vários dias. A D1 guarda apenas a posição da pesquisa na tabela <code>cart_cleanup_state</code>.
+                Após 30 dias, um pagamento confirmado atualiza o carrinho antes de apagar o registo, e uma sessão
+                expirada é apagada. Após 90 dias, registos pendentes ou com erros também são apagados; nesse caso
+                um produto pago pode permanecer no carrinho. Falhas de concorrência são tentadas novamente.
+            </p>
+            <ol>
+                <li>Aplica a migration <a href="migrations/0006_create_cart_cleanup_state.sql">0006_create_cart_cleanup_state.sql</a> à D1 existente antes de publicar o Worker.</li>
+                <li>Na Google Cloud Console, no projeto Firebase do Vazerk, cria uma conta de serviço dedicada e atribui-lhe o papel <strong>Cloud Datastore User</strong>. Este acesso contorna as regras do Firestore e permite ler e alterar dados da base; protege a conta e a respetiva chave.</li>
+                <li>Cria uma chave JSON para essa conta e, no painel do Worker na Cloudflare, adiciona dois <strong>secrets</strong>: <code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code> com <code>client_email</code> e <code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code> com <code>private_key</code>. Não coloques a chave no código, no Git ou em conversas. O texto <code>\n</code> da chave JSON também é aceite.</li>
+                <li>Confirma que o secret existente <code>stripe_secret_key</code> e <code>FIREBASE_PROJECT_ID</code> estão configurados. Publica o Worker e verifica os logs da execução agendada; a migração e os secrets não são criados automaticamente pelo deploy.</li>
+            </ol>
+            <p>
+                A limpeza usa operações normais do Firestore e recursos do Worker/D1, sujeitos às respetivas quotas.
+                O processamento só funciona após a configuração acima. Se a verificação de índice ou as permissões
+                falharem, consulta os logs e corrige o erro antes de contar com a limpeza.
+            </p>
 
-async function getGoogleJwks() {
-  const now = Date.now();
-  if (jwksCache &amp;&amp; now &lt; jwksCacheExpiry) return jwksCache;
-const res = await fetch(&quot;https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com&quot;);
-  jwksCache = await res.json();
-  jwksCacheExpiry = now + 3600_000;
-  return jwksCache;
-}
-
-function base64UrlToUint8Array(str) {
-  let s = str.replace(/-/g, &quot;+&quot;).replace(/_/g, &quot;/&quot;);
-  while (s.length % 4) s += &quot;=&quot;;
-  const bin = atob(s);
-  const arr = new Uint8Array(bin.length);
-  for (let i = 0; i &lt; bin.length; i++) arr[i] = bin.charCodeAt(i);
-  return arr;
-}
-
-function base64UrlDecode(str) {
-  let s = str.replace(/-/g, &quot;+&quot;).replace(/_/g, &quot;/&quot;);
-  while (s.length % 4) s += &quot;=&quot;;
-  return atob(s);
-}
-
-async function verifyFirebaseToken(idToken, projectId) {
-  const parts = idToken.split(&quot;.&quot;);
-  if (parts.length !== 3) throw new Error(&quot;Formato de token inv&#225;lido&quot;);
-  const header = JSON.parse(base64UrlDecode(parts[0]));
-  const payload = JSON.parse(base64UrlDecode(parts[1]));
-  if (header.alg !== &quot;RS256&quot;) throw new Error(&quot;Algoritmo n&#227;o suportado&quot;);
-  
-  const jwks = await getGoogleJwks();
-  const availableKids = jwks.keys.map(k =&gt; k.kid);
-  const key = jwks.keys.find((k) =&gt; k.kid === header.kid);
-  if (!key) throw new Error(&quot;Chave p&#250;blica n&#227;o encontrada (kid: &quot; + header.kid + &quot;, dispon&#237;veis: &quot; + availableKids.join(&quot;, &quot;) + &quot;)&quot;);
-  
-  const cryptoKey = await crypto.subtle.importKey(
-    &quot;jwk&quot;, key,
-    { name: &quot;RSASSA-PKCS1-v1_5&quot;, hash: &quot;SHA-256&quot; },
-    false, [&quot;verify&quot;]
-  );
-  const data = new TextEncoder().encode(parts[0] + &quot;.&quot; + parts[1]);
-  const signature = base64UrlToUint8Array(parts[2]);
-  const valid = await crypto.subtle.verify(
-    { name: &quot;RSASSA-PKCS1-v1_5&quot;, hash: &quot;SHA-256&quot; },
-    cryptoKey, signature, data
-  );
-  if (!valid) throw new Error(&quot;Assinatura inv&#225;lida&quot;);
-  if (payload.aud !== projectId) throw new Error(&quot;Audi&#234;ncia inv&#225;lida (aud: &quot; + payload.aud + &quot;, esperado: &quot; + projectId + &quot;)&quot;);
-  if (payload.iss !== `https://securetoken.google.com/${projectId}`)
-    throw new Error(&quot;Emissor inv&#225;lido (iss: &quot; + payload.iss + &quot;)&quot;);
-  const nowSec = Date.now() / 1000;
-  if (typeof payload.exp !== &quot;number&quot; || nowSec &gt; payload.exp)
-    throw new Error(&quot;Token expirado&quot;);
-  if (!payload.sub) throw new Error(&quot;Token sem utilizador&quot;);
-  return payload;
-}
-
-function converterPreco(precoString) {
-  let limpo = String(precoString).replace(/[^0-9,]/g, &quot;&quot;);
-  limpo = limpo.replace(&quot;,&quot;, &quot;.&quot;);
-  const valor = parseFloat(limpo);
-  if (isNaN(valor)) throw new Error(`Pre&#231;o inv&#225;lido: ${precoString}`);
-  return Math.round(valor * 100);
-}
-
-const paisesEuropa = [
-  &quot;AL&quot;, &quot;AD&quot;, &quot;AT&quot;, &quot;BE&quot;, &quot;BA&quot;, &quot;BG&quot;, &quot;BY&quot;, &quot;CH&quot;, &quot;CY&quot;, &quot;CZ&quot;, &quot;DE&quot;, &quot;DK&quot;,
-  &quot;EE&quot;, &quot;ES&quot;, &quot;FI&quot;, &quot;FR&quot;, &quot;GB&quot;, &quot;GR&quot;, &quot;HR&quot;, &quot;HU&quot;, &quot;IE&quot;, &quot;IS&quot;, &quot;IT&quot;, &quot;LI&quot;,
-  &quot;LT&quot;, &quot;LU&quot;, &quot;LV&quot;, &quot;MC&quot;, &quot;MD&quot;, &quot;ME&quot;, &quot;MK&quot;, &quot;MT&quot;, &quot;NL&quot;, &quot;NO&quot;, &quot;PL&quot;, &quot;PT&quot;,
-  &quot;RO&quot;, &quot;RS&quot;, &quot;SE&quot;, &quot;SI&quot;, &quot;SK&quot;, &quot;SM&quot;, &quot;UA&quot;,
-];
-
-export default {
-  async fetch(request, env, ctx) {
-    const origin = request.headers.get(&quot;Origin&quot;);
-    const corsHeaders = {
-      &quot;Access-Control-Allow-Origin&quot;: origin || &quot;*&quot;,
-      &quot;Access-Control-Allow-Methods&quot;: &quot;POST, OPTIONS&quot;,
-      &quot;Access-Control-Allow-Headers&quot;: &quot;Content-Type, Authorization&quot;,
-    };
-
-    if (request.method === &quot;OPTIONS&quot;) {
-      return new Response(null, { headers: corsHeaders });
-    }
-    if (request.method !== &quot;POST&quot;) {
-      return new Response(&quot;Method not allowed&quot;, { status: 405, headers: corsHeaders });
-    }
-
-    const sites = {
-      &quot;https://vazerk.com&quot;: { stripeKey: env.vazerk, projectId: env.FIREBASE_PROJECT_ID },
-      &quot;https://rafapage.com&quot;: { stripeKey: env.rafapage, projectId: env.FIREBASE_PROJECT_ID_2 },
-    };
-
-    const siteConfig = sites[origin];
-    if (!siteConfig) {
-      return Response.json({ error: &quot;Site n&#227;o autorizado&quot; }, { status: 403, headers: corsHeaders });
-    }
-
-    const authHeader = request.headers.get(&quot;Authorization&quot;);
-    if (!authHeader || !authHeader.startsWith(&quot;Bearer &quot;)) {
-      return Response.json({ error: &quot;Autentica&#231;&#227;o necess&#225;ria&quot; }, { status: 401, headers: corsHeaders });
-    }
-
-    const idToken = authHeader.slice(7);
-    const projectId = siteConfig.projectId;
-    if (!projectId) {
-      return Response.json({ error: &quot;FIREBASE_PROJECT_ID n&#227;o configurado&quot; }, { status: 500, headers: corsHeaders });
-    }
-
-    try {
-      await verifyFirebaseToken(idToken, projectId);
-    } catch (err) {
-      return Response.json({ error: &quot;Token inv&#225;lido&quot;, details: err.message }, { status: 401, headers: corsHeaders });
-    }
-
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return Response.json({ error: &quot;JSON inv&#225;lido&quot; }, { status: 400, headers: corsHeaders });
-    }
-
-    let items;
-    if (Array.isArray(body.items)) {
-      items = body.items;
-    } else if (body.productId != null) {
-      items = [{ productId: body.productId, optionId: body.optionId, quantity: 1 }];
-    } else {
-      return Response.json({ error: &quot;Carrinho vazio&quot; }, { status: 400, headers: corsHeaders });
-    }
-
-    if (items.length === 0) {
-      return Response.json({ error: &quot;Carrinho vazio&quot; }, { status: 400, headers: corsHeaders });
-    }
-
-    const itemsResponse = await fetch(`${origin}/items.json`);
-    if (!itemsResponse.ok) {
-      return Response.json({ error: &quot;Erro ao carregar produtos&quot; }, { status: 500, headers: corsHeaders });
-    }
-    const catalog = await itemsResponse.json();
-
-    const lineItems = [];
-    for (const item of items) {
-      const productId = item.productId;
-      if (productId == null) {
-        return Response.json({ error: &quot;Produto em falta no carrinho&quot; }, { status: 400, headers: corsHeaders });
-      }
-      const produto = catalog.find((p) =&gt; String(p.id) === String(productId));
-      if (!produto) {
-        return Response.json({ error: `Produto n&#227;o encontrado: ${productId}` }, { status: 404, headers: corsHeaders });
-      }
-      const quantity = item.quantity != null ? Number(item.quantity) : 1;
-      if (!Number.isInteger(quantity) || quantity &lt; 1 || quantity &gt; 99) {
-        return Response.json({ error: `Quantidade inv&#225;lida (${quantity}) para o produto ${productId}` }, { status: 400, headers: corsHeaders });
-      }
-      let nome = produto.name;
-      let precoCentimos;
-      const optionId = item.optionId;
-      if (optionId != null) {
-        const opcoes = produto.select?.options || produto.options || produto.opcoes || [];
-        const opcao = opcoes.find((o) =&gt; String(o.id) === String(optionId));
-        if (!opcao) {
-          return Response.json({ error: `Op&#231;&#227;o n&#227;o encontrada: ${optionId} no produto ${productId}` }, { status: 404, headers: corsHeaders });
-        }
-        const optName = opcao.name || opcao.nome || optionId;
-        nome = `${produto.name} — ${optName}`;
-        const optPrice = opcao.price != null ? opcao.price : opcao.preco != null ? opcao.preco : produto.price;
-        precoCentimos = converterPreco(optPrice);
-      } else {
-        precoCentimos = converterPreco(produto.price);
-      }
-
-      // URL p&#250;blica do produto no site (ex.: https://vazerk.com/item?item=2)
-      let urlProduto = `${origin}/item?item=${encodeURIComponent(productId)}`;
-      if (optionId != null) {
-        urlProduto += `&amp;option=${encodeURIComponent(optionId)}`;
-      }
-
-      lineItems.push({
-        quantity: String(quantity),
-        name: nome,
-        unitAmount: String(precoCentimos),
-        url: urlProduto,
-        productId: String(productId),
-      });
-    }
-
-    const params = new URLSearchParams({
-      &quot;mode&quot;: &quot;payment&quot;,
-      &quot;phone_number_collection[enabled]&quot;: &quot;true&quot;,
-      &quot;billing_address_collection&quot;: &quot;required&quot;,
-      &quot;customer_creation&quot;: &quot;always&quot;,
-      &quot;success_url&quot;: `${origin}/success.html`,
-      &quot;cancel_url&quot;: `${origin}/cancel.html`,
-    });
-
-    lineItems.forEach((li, i) =&gt; {
-      params.append(`line_items[${i}][quantity]`, li.quantity);
-      params.append(`line_items[${i}][price_data][currency]`, &quot;eur&quot;);
-      params.append(`line_items[${i}][price_data][unit_amount]`, li.unitAmount);
-      params.append(`line_items[${i}][price_data][product_data][name]`, li.name);
-      // URL do produto, vis&#237;vel no checkout por baixo do nome
-      params.append(`line_items[${i}][price_data][product_data][description]`, li.url);
-      // Tamb&#233;m em metadata, para consultares no Stripe / webhook
-      params.append(`line_items[${i}][price_data][product_data][metadata][url]`, li.url);
-      params.append(`line_items[${i}][price_data][product_data][metadata][productId]`, li.productId);
-    });
-
-    paisesEuropa.forEach((pais, index) =&gt; {
-      params.append(`shipping_address_collection[allowed_countries][${index}]`, pais);
-    });
-
-    const stripeResponse = await fetch(&quot;https://api.stripe.com/v1/checkout/sessions&quot;, {
-      method: &quot;POST&quot;,
-      headers: {
-        Authorization: `Bearer ${siteConfig.stripeKey}`,
-        &quot;Content-Type&quot;: &quot;application/x-www-form-urlencoded&quot;,
-      },
-      body: params,
-    });
-
-    const session = await stripeResponse.json();
-    if (!session.url) {
-      return Response.json({ error: &quot;Erro Stripe&quot;, details: session }, { status: 500, headers: corsHeaders });
-    }
-    return Response.json({ url: session.url }, { headers: corsHeaders });
-  },
-};
-</div>
-
-DETALHE:
-na linha &quot;const sites = {&quot;, alterar o dominio do site pelo desejado
-na linha &quot;const params = new URLSearchParams(&quot; alterar a de pagamento cancelado ou feito com sucesso
-
-criar arquivo cloudflare.js:
-usar como base: (necessario alteracoes)
-
-<div class="code">
-
-function getFirebaseUserForCheckout() {
-  const auth = window.FirebaseAuth
-    || (window.firebase &amp;&amp; window.firebase.apps.length ? window.firebase.auth() : null);
-  const user = auth &amp;&amp; auth.currentUser;
-  if (!user) {
-    const error = new Error(&quot;Please sign in to continue.&quot;);
-    error.code = &quot;auth-required&quot;;
-    throw error;
-  }
-
-  return user;
-}
-
-async function criarSessaoCheckout(payload) {
-  const user = getFirebaseUserForCheckout();
-  const idToken = await user.getIdToken();
-  const res = await fetch(&quot;https://x2scale.tiagorgc2002.workers.dev&quot;, {
-    method: &quot;POST&quot;,
-    headers: {
-      &quot;Content-Type&quot;: &quot;application/json&quot;,
-      &quot;Authorization&quot;: `Bearer ${idToken}`,
+            <h3>5.3 Adaptar o Worker ao novo site</h3>
+            <p>
+                <strong>Onde editar:</strong> no VS Code, abre o ficheiro <a href="worker.js">worker.js</a> que está
+                na pasta principal do projeto. Não fica no Firebase Console (Authentication ou Firestore), no
+                Cloudflare Dashboard nem em <a href="admin/items/items-api.js">items-api.js</a>.
+            </p>
+            <h4>Domínio e Firebase</h4>
+            <ol>
+                <li>
+                    Dentro de <code>worker.js</code>, carrega <kbd>Ctrl</kbd>+<kbd>F</kbd> ou F3 e procura
+                    <code>function getSiteConfig(origin, env)</code>. Vais encontrar esta função perto do fim do ficheiro.
+                    Ela contém o objeto <code>sites</code>, que associa cada domínio às respetivas configurações.
+                </li>
+                <li>
+                    O exemplo abaixo mostra o local exato: a entrada do teu site fica dentro das chaves de
+                    <code>const sites = { ... }</code>, dentro de <code>getSiteConfig()</code>. Não a coles no
+                    Firebase Console nem fora da função.
+                    <pre><code>function getSiteConfig(origin, env) {
+  const sites = {
+    "https://yoursite.com": {
+      stripeKey: env.stripe_secret_key,
+      projectId: env.FIREBASE_PROJECT_ID,
+      siteOrigin: "https://yoursite.com",
     },
-    body: JSON.stringify(payload),
-  });
+  };
+  return sites[origin] || null;
+}</code></pre>
+                    Troca <code>yoursite.com</code> pelo domínio do novo site e usa o ID do projeto Firebase desse site
+                    em <code>projectId</code>. A linha <code>stripeKey</code> só é necessária se usares Stripe Checkout;
+                    nesse caso, <code>stripe_secret_key</code> tem de existir como secret do Worker.
+                </li>
+                <li>
+                    Se criaste um Worker só para o novo site, substitui as entradas Vazerk/Rafapage pelo exemplo.
+                    Se vais partilhar o mesmo Worker, mantém as entradas atuais e acrescenta uma nova dentro de
+                    <code>sites</code>, separada das outras por vírgula.
+                </li>
+                <li><code>items-api.js</code>: troca a constante <code>endpoint</code> pelo URL do Worker novo. Este ficheiro faz os pedidos à API, mas não escolhe o domínio Firebase nem a branch do GitHub.</li>
+            </ol>
+            <h4>Repositório GitHub e branch das imagens</h4>
+            <p>
+                Ainda em <code>worker.js</code>, perto do início do ficheiro, procura
+                <code>const GITHUB_REPOSITORY</code> e <code>const GITHUB_BRANCH</code>. São duas configurações
+                diferentes: uma indica onde guardar; a outra, em que branch guardar.
+            </p>
+            <pre><code>const GITHUB_REPOSITORY = "<span class="placeholder">__GITHUB_OWNER__/__GITHUB_REPOSITORY__</span>";
+const GITHUB_BRANCH = "main";</code></pre>
+            <ul>
+                <li><code>GITHUB_REPOSITORY</code>: escreve <code>owner/repository</code>, sem <code>https://github.com/</code>.</li>
+                <li><code>GITHUB_BRANCH</code>: escreve o nome de uma branch que já existe no repositório, por exemplo <code>main</code>. Neste projeto, o valor atual é <code>main</code>.</li>
+                <li>Para descobrir o nome, usa o seletor de branches no separador Code do GitHub ou executa <code>git branch --all</code>. A página Settings → Branches é para regras de proteção; pode estar vazia mesmo que a branch exista.</li>
+            </ul>
+            <h4>Outras alterações do site</h4>
+            <ul>
+                <li><code>item-page.js</code> ou o carregador de catálogo da tua loja: aponta o catálogo público para <code>GET /products</code>, se os items forem lidos do D1.</li>
+                <li>As regras de origem local aceitam atualmente <code>http://localhost:5501</code>. Se usares outra porta ou domínio local, adapta a allowlist/CORS e testa com essa origem exata.</li>
+                <li>O Worker deste repo bloqueia upload e eliminação de imagens para origens diferentes de <code>https://vazerk.com</code>. Remove/adapta essa condição para a nova loja, sem retirar a autenticação de admin.</li>
+                <li>O contador de nomes de imagem atual usa apenas o ID do produto como chave. Se partilhares a mesma D1 e o mesmo repositório GitHub entre sites com IDs repetidos, inclui também a origem/repositório na chave do contador ou usa uma D1 separada.</li>
+            </ul>
+            <div class="book-danger">
+                O Worker atual é multi-site em algumas funções, mas o upload e a eliminação de imagens têm verificações
+                específicas para Vazerk, o repositório GitHub é uma constante global e o contador de imagens não tem
+                isolamento por origem. Não o publiques para outra loja sem adaptar estes pontos. A opção mais simples
+                de isolar é criar um Worker, uma D1 e um token GitHub próprios para o novo site.
+            </div>
+            <div class="book-warning">
+                O código de Worker antigo guardado em <code>bookextra.odg</code> serve como registo histórico, não como
+                implementação para copiar: não tinha allowlist de UIDs admin, aceitava uma origem CORS demasiado ampla
+                e lia o catálogo diretamente de <code>items.json</code>. Usa o <a href="worker.js">worker.js atual</a>
+                como referência e mantém a validação de origem, token, UID e dados no servidor.
+            </div>
+            <p>
+                Também podes adicionar o binding no Dashboard em <strong>Workers &amp; Pages → Worker → Settings →
+                Bindings → D1 Database Bindings</strong>. O nome da variável deve ser exatamente
+                <code>yoursite_d1</code>, ou tens de alterar o código para usar o nome escolhido. Mantém o TOML
+                no repositório como configuração reproduzível.
+            </p>
+            <p>Depois de configurar o binding e os segredos:</p>
+            <pre><code>npx wrangler deploy
+npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
+        </section>
 
-  let data;
-  try {
-    data = await res.json();
-  } catch (error) {
-    throw new Error(&quot;Invalid response from the payment service.&quot;);
+        <section class="book-section" id="payments">
+            <h2>6. Stripe Checkout e histórico de compras</h2>
+            <p>
+                Esta é a parte descrita nos capítulos <code>book1</code> e <code>book2</code> de
+                <code>bookextra.odg</code>. A configuração Stripe continua útil, mas o código antigo do documento
+                precisa de ser adaptado ao Worker e ao catálogo D1 atuais.
+            </p>
+            <h3>6.1 Preparar Stripe e o segredo do Worker</h3>
+            <ol>
+                <li>Cria a conta Stripe e começa em modo de teste. Em Developers/Workbench, cria uma <strong>restricted API key</strong> com apenas as permissões necessárias para criar e consultar Checkout Sessions e ler os line items da sessão.</li>
+                <li>Em Stripe Settings → Payment methods, ativa os métodos que queres apresentar no Checkout. O Worker atual cria sessões em EUR e permite países definidos por <code>EUROPEAN_COUNTRIES</code>; adapta estes valores se a nova loja usar outra moeda ou destino.</li>
+                <li>Guarda a restricted API key como secret do Cloudflare Worker. Não a coloques em <code>cloudflare.js</code>, em HTML, em <code>wrangler.toml</code> ou no GitHub.</li>
+            </ol>
+            <p>Para um Worker novo de um só site, uma configuração explícita pode ser:</p>
+            <pre><code>const sites = {
+  "https://<span class="placeholder">__SITE_DOMAIN__</span>": {
+    stripeKey: env.stripe_secret_key,
+    projectId: env.FIREBASE_PROJECT_ID,
+    siteOrigin: "https://<span class="placeholder">__SITE_DOMAIN__</span>",
+  },
+};</code></pre>
+            <p>
+                Depois de o código ler esse nome, define-o no Worker com
+                <code>npx wrangler secret put stripe_secret_key</code>. Usa este mesmo nome nos futuros sites com
+                Stripe; o nome tem de corresponder exatamente ao que o código lê. Cada Worker pode ter a sua própria
+                chave como valor. Se vários sites partilharem um Worker, este nome refere-se ao mesmo secret;
+                para usar chaves diferentes no mesmo Worker, são necessários nomes distintos e configuração por site.
+            </p>
+            <h3>6.2 Fluxo do botão Comprar</h3>
+            <p>
+                O Payment Element está preparado para o Vazerk, mas desativado por defeito. Enquanto
+                <code>STRIPE_ELEMENTS_ENABLED</code> não for <code>true</code>, o site continua a usar o Checkout
+                alojado pela Stripe. Antes de ativar, cria um Worker de teste isolado com a sua própria configuração,
+                chave Stripe de teste e webhook de teste; nunca substituas os secrets de produção por chaves de teste.
+            </p>
+            <ol>
+                <li>No Stripe Dashboard, copia a chave publicável <code>pk_test_...</code> da mesma conta e modo da chave secreta de teste. Não copies uma chave secreta para o frontend ou para o Git.</li>
+                <li>No Worker de teste, define a variável <code>STRIPE_PUBLISHABLE_KEY</code> com essa chave e <code>STRIPE_ELEMENTS_ENABLED</code> como <code>true</code>. Configura também <code>stripe_secret_key</code>, Firebase, D1 e o webhook de teste nesse Worker isolado.</li>
+                <li>Aponta temporariamente <code>cloudflare.js</code> e <code>success.js</code> do frontend de teste para esse Worker e serve-o em <code>http://localhost:5501</code>. O Worker só permite checkout local quando ambas as chaves são de teste. Autoriza também o domínio de teste no Firebase. Não publiques estes URLs de teste em produção.</li>
+                <li>Testa compra direta, carrinho, moradas, telefone, cartão aprovado e recusado, autenticação bancária, pagamentos pendentes e o registo de encomendas pelo webhook. Confirma igualmente que o frontend de teste usa o projeto Firebase e o catálogo D1 de teste.</li>
+                <li>Antes de publicar, configura proteção contra criação abusiva de sessões e tentativas de cartões, por exemplo com limites de pedidos no Cloudflare, e testa-a sem bloquear clientes legítimos.</li>
+                <li>Depois de validado, configura no Worker de produção a chave publicável <code>pk_live_...</code> correspondente à sua chave secreta live e ativa <code>STRIPE_ELEMENTS_ENABLED=true</code>. Garante que as variáveis são mantidas na configuração usada pelo Wrangler ao publicar os ficheiros e o Worker. Se precisares de reverter, muda a flag para <code>false</code> e volta a publicar.</li>
+            </ol>
+            <ul>
+                <li><a href="cloudflare.js">cloudflare.js</a> obtém o utilizador Firebase autenticado e o respetivo ID token. Expõe funções para comprar um item ou enviar as linhas do carrinho.</li>
+                <li>Comprar exige uma conta autenticada, mas não exige UID admin. O UID admin é obrigatório apenas nas rotas de gestão.</li>
+                <li>O browser envia IDs de produto, opções e quantidades ao Worker. Não deve enviar um preço em que o servidor confie.</li>
+                <li>O Worker lê o catálogo do D1, valida que cada item/opção existe, calcula os preços e cria a Checkout Session na Stripe. Assim, alterar o preço no browser não altera o preço cobrado.</li>
+                <li>Com Elements ativo, <a href="checkout.html">checkout.html</a> apresenta os formulários Stripe e o resumo da sessão. Após o pagamento, <a href="success.html">success.html</a> consulta o estado no Worker; o webhook continua responsável por registar a encomenda. No fluxo alojado, a sessão usa <code>/success.html</code> e <code>/cancel.html</code>.</li>
+                <li>O checkout do carrinho guarda os itens selecionados no Firestore. Após confirmação de pagamento ou encomenda gratuita, remove apenas as quantidades compradas; unidades acrescentadas depois ficam no carrinho. Se a página for fechada ou o pagamento ficar pendente, a atualização é novamente tentada na próxima visita ao carrinho.</li>
+                <li>Atualiza o URL base do Worker em <code>cloudflare.js</code>. O ficheiro antigo de <code>bookextra.odg</code> usa um global de Firebase diferente; aqui o global partilhado é <code>window.VazerkFirebaseAuth</code>, inicializado por <code>navbar.js</code>.</li>
+            </ul>
+            <div class="book-tip">
+                A página de regresso consulta o estado da sessão Elements e distingue pagamentos concluídos,
+                pendentes e não concluídos. A gravação da encomenda continua a depender do webhook assinado da Stripe.
+            </div>
+            <h3>6.3 Webhook da Stripe</h3>
+            <ol>
+                <li>No Stripe Dashboard, abre Developers/Workbench → Webhooks e cria um endpoint webhook.</li>
+                <li>Usa <code>https://<span class="placeholder">__WORKER_HOST__</span>/stripe-webhook</code> como URL. Usa o host <code>workers.dev</code> real ou o domínio API que configuraste.</li>
+                <li>Escolhe <strong>snapshot events</strong> se Stripe apresentar também a opção de thin events; o Worker espera o objeto padrão em <code>event.data.object</code>. Mantém a versão API testada pelo Worker e testa qualquer alteração de versão.</li>
+                <li>Subscreve <code>checkout.session.completed</code> e <code>checkout.session.async_payment_succeeded</code>.</li>
+                <li>Depois de criar o endpoint, copia o seu <strong>signing secret</strong> que começa por <code>whsec_</code> e guarda-o como Cloudflare Worker secret <code>STRIPE_WEBHOOK_SECRET</code>.</li>
+            </ol>
+            <pre><code>npx wrangler secret put STRIPE_WEBHOOK_SECRET</code></pre>
+            <p>
+                O signing secret é diferente da Stripe API key. O Worker verifica a assinatura HMAC e o timestamp
+                <code>Stripe-Signature</code>, ignora eventos de outros tipos e só grava a encomenda quando
+                <code>payment_status</code> é <code>paid</code> ou <code>no_payment_required</code> (Checkout gratuito).
+                Não copies a implementação webhook antiga de <code>bookextra.odg</code> por cima desta verificação.
+            </p>
+            <p>
+                Teste e live mode têm chaves e signing secrets diferentes. Configura o secret correspondente ao modo
+                em que o endpoint Stripe foi criado; não publiques um signing secret de teste como se fosse live.
+            </p>
+            <h3>6.4 D1 e histórico do cliente</h3>
+            <ul>
+                <li>A migration <a href="migrations/0001_create_orders.sql">0001_create_orders.sql</a> cria <code>orders</code>. O Worker regista ID de sessão Stripe, UID Firebase, projeto, estado, moeda, total em cêntimos, itens e data.</li>
+                <li>A migration <a href="migrations/0005_add_payment_buyer_details.sql">0005_add_payment_buyer_details.sql</a> acrescenta nome, email e morada de entrega ao registo. Aplica-a na D1 remota antes de publicar o Worker atualizado; os campos de compras antigas ficam vazios.</li>
+                <li><a href="admin/payments/index.html">admin/payments/index.html</a> e <a href="admin/payments/payments.js">admin/payments/payments.js</a> usam <code>GET /admin/payments</code>, protegido por UID de administrador, para listar pagamentos em páginas de 50 e filtrar os resultados visíveis. Cada compra liga a <a href="admin/payments/payment-details.html">payment-details.html</a>, que consulta <code>GET /admin/payments/{sessionId}</code> e mostra os itens, quantidades, preços e imagens.</li>
+                <li>O webhook obtém os line items diretamente da Stripe e grava/atualiza a encomenda em D1, incluindo sessões gratuitas com estado <code>no_payment_required</code>. Aplica esta migration antes de ativar o webhook.</li>
+                <li><a href="orders.html">orders.html</a> e <a href="orders.js">orders.js</a> enviam o ID token para <code>GET /orders</code>. O Worker filtra por UID e Firebase Project ID, para cada cliente receber apenas as suas próprias compras.</li>
+                <li><a href="order-details.html">order-details.html</a> e <a href="order-details.js">order-details.js</a> apresentam o detalhe da compra autenticada. O script atual ainda lê <code>items.json</code> para imagens; se D1 for o único catálogo, aponta essa leitura para <code>GET /products</code> ou guarda o caminho da imagem no snapshot da encomenda.</li>
+                <li><code>admin/orders.html</code> está vazio neste repositório. A página Payments lista checkouts pagos ou gratuitos, mas não permite atualizar estado de processamento, envio ou entrega.</li>
+            </ul>
+        </section>
+
+        <section class="book-section" id="uids">
+            <h2>7. Acesso por UID de administrador</h2>
+            <p><strong>Objetivo:</strong> permitir que apenas as contas escolhidas utilizem as APIs de administração.</p>
+            <ol>
+                <li>Inicia sessão uma vez no novo site com cada conta que deve administrar a loja.</li>
+                <li>Na Firebase Console, abre <strong>Authentication → Users</strong> e copia o campo <strong>UID</strong> de cada conta. Não uses o email como UID.</li>
+                <li>Guarda os UIDs na secret <code>ADMIN_UIDS</code> do Worker, separados por vírgulas. Não os coloques num ficheiro JavaScript público.</li>
+                <li>O Worker verifica a assinatura, validade, emissor e projeto do Firebase ID token; depois compara o <code>sub</code> (UID) com a lista permitida.</li>
+            </ol>
+            <pre><code>npx wrangler secret put ADMIN_UIDS
+# Quando o Wrangler pedir o valor, introduz:
+<span class="placeholder">__UID_ADMIN_1__,__UID_ADMIN_2__</span></code></pre>
+            <p>
+                No Cloudflare Dashboard também podes criar <code>ADMIN_UIDS</code> como secret nas definições do Worker.
+                A lista pode conter um ou vários UIDs; o código atual aceita vírgulas ou espaços.
+            </p>
+            <p>O caminho no Dashboard é normalmente <strong>Workers &amp; Pages → Worker → Settings → Variables and Secrets</strong>. Define <code>FIREBASE_PROJECT_ID</code> como variável normal e <code>ADMIN_UIDS</code>/<code>GITHUB_TOKEN</code> como secrets.</p>
+            <p>
+                <strong>Queres uma opção Admin que só apareça para administradores?</strong> No exemplo deste site,
+                ela fica na janela de conta, ao lado de My Orders, Cart e Logout. Essa janela é criada por
+                <a href="shared-modals.js">shared-modals.js</a> — não está escrita diretamente numa página HTML.
+            </p>
+            <p>
+                Abre <code>shared-modals.js</code> e procura <code>id="account-modal"</code>. Dentro dessa janela,
+                procura <code>ul class="account-content"</code> e coloca o item Admin junto aos outros elementos
+                <code>&lt;li&gt;</code>:
+            </p>
+            <pre><code>&lt;div class="account-modal" id="account-modal"&gt;
+  ...
+  &lt;ul class="account-content"&gt;
+    &lt;li class="account-orders"&gt;...&lt;/li&gt;
+    &lt;li class="account-cart"&gt;...&lt;/li&gt;
+    &lt;li class="account-admin" style="display:none"&gt;
+      &lt;a href="/admin/"&gt;Admin&lt;/a&gt;
+    &lt;/li&gt;
+    &lt;li class="account-login"&gt;...&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+            <p>
+                A classe <code>account-admin</code> faz com que
+                <a href="navbar.js">navbar.js</a> esconda a opção inicialmente e consulte a rota
+                <code>/admin/status</code> no Worker. Se o utilizador tiver um UID listado em
+                <code>ADMIN_UIDS</code>, o Worker confirma que é admin e o link aparece. Isto só controla a
+                visibilidade do link: cada rota de gestão tem de continuar a verificar a autorização no Worker.
+            </p>
+            <p>
+                Uma conta do Firebase de outro projeto tem outro UID, mesmo que use o mesmo email. Se criares um Firebase
+                novo, volta a iniciar sessão e regista os novos UIDs no Worker novo.
+            </p>
+        </section>
+
+        <section class="book-section" id="frontend">
+            <h2>8. Montar as páginas admin</h2>
+            <p>
+                O painel é formado por ficheiros e pastas do site. A pasta das páginas de items é
+                <code>/admin/items/</code>; <code>feat/admin-items</code>, que aparece nos comandos Git da secção 13,
+                é apenas o nome de uma branch e não é uma pasta nem uma página. O comando
+                <code>git switch -c feat/admin-items</code> cria essa branch local; não precisas de a ter criado antes
+                e podes escolher outro nome.
+            </p>
+            <h3>8.1 Entrada do painel</h3>
+            <p>
+                Cria <code>/admin/index.html</code> com uma página de entrada e uma ligação para
+                <code>/admin/items/</code>. Para o link de conta aparecer no menu, usa a classe
+                <code>account-admin</code> no elemento que o <code>shared-modals.js</code> injeta.
+            </p>
+            <h3>8.2 Lista e criação</h3>
+            <p>
+                Em <code>/admin/items/index.html</code>, coloca as vistas de lista e criação, os campos do produto,
+                as opções e a lista dinâmica de imagens. O script inline controla os formulários; no fim da página
+                carrega Firebase, <code>items-api.js</code>, <code>items.js</code> e <code>navbar.js</code>.
+            </p>
+            <p>
+                <code>items.js</code> pede os items ao Worker e cria cada linha da lista. Ao selecionar uma linha,
+                navega para <code>/admin/items/edit.html?item=__ITEM_ID__</code>.
+            </p>
+            <h3>8.3 Cliente da API</h3>
+            <p>
+                <a href="admin/items/items-api.js">items-api.js</a> procura o utilizador em
+                <code>VazerkFirebaseAuth.currentUser</code>, pede <code>user.getIdToken()</code> e inclui o token no
+                header <code>Authorization: Bearer ...</code>. Centraliza aqui o URL base e os métodos HTTP. Nunca
+                coloques o GitHub token neste ficheiro.
+            </p>
+            <h3>8.4 Edição</h3>
+            <p>
+                <code>edit.html</code> contém o formulário e os templates de linhas. <code>edit.js</code> lê o ID
+                da query string, carrega o catálogo, preenche o formulário e chama a API para guardar, substituir
+                imagens ou apagar. Ao criar mensagens de erro, escreve em elementos visíveis com <code>textContent</code>;
+                não uses apenas <code>console.log</code>.
+            </p>
+            <p>
+                Atualiza a versão na query do script, por exemplo <code>edit.js?v=1</code>, quando precisares de
+                invalidar cache depois de uma alteração. Incrementa para <code>v=2</code>, <code>v=3</code>, etc.
+            </p>
+        </section>
+
+        <section class="book-section" id="create-edit">
+            <h2>9. Criar e editar items</h2>
+            <h3>Campos e formato guardado</h3>
+            <p>
+                <code>products.product_json</code> não é um ficheiro: é a coluna <code>product_json</code> da tabela
+                <code>products</code>, guardada na base Cloudflare D1. A estrutura da tabela está no ficheiro
+                <a href="migrations/0002_create_products.sql">migrations/0002_create_products.sql</a>, no projeto aberto
+                no VS Code. Aí encontras a linha <code>product_json TEXT</code>.
+            </p>
+            <p>
+                Para ver os items que já estão guardados, abre a D1 no Cloudflare Dashboard e usa o separador
+                <strong>Console</strong>, ou executa no terminal o comando abaixo. Substitui
+                <code>__D1_DATABASE_NAME__</code> pelo nome que definiste em <code>database_name</code> no
+                <code>wrangler.toml</code>:
+            </p>
+            <pre><code>npx wrangler d1 execute __D1_DATABASE_NAME__ --remote --command "SELECT product_id, product_json FROM products LIMIT 5;"</code></pre>
+            <p>
+                <code>LIMIT 5</code> pede à base de dados que mostre no máximo cinco resultados nesta consulta.
+                É só um limite para a saída do comando: não apaga nem limita os items guardados. Podes aumentar o
+                número ou remover <code>LIMIT 5</code> para consultar mais resultados.
+            </p>
+            <p>O Worker guarda cada item como JSON nessa coluna. O formato do objeto suporta:</p>
+            <pre><code>{
+  "id": "<span class="placeholder">__ITEM_ID__</span>",
+  "url": "item.html?item=<span class="placeholder">__ITEM_ID__</span>",
+  "name": "<span class="placeholder">__NOME__</span>",
+  "price": "19,90€",
+  "category": "<span class="placeholder">__CATEGORIA__</span>",
+  "description": "<span class="placeholder">__DESCRICAO__</span>",
+  "image": "p/<span class="placeholder">__ITEM_ID__</span>/01.jpg",
+  "image2": "p/<span class="placeholder">__ITEM_ID__</span>/02.webp",
+  "select": {
+    "label": "Tamanho",
+    "options": [
+      { "id": "1", "name": "S" },
+      { "id": "2", "name": "M" }
+    ]
   }
+}</code></pre>
+            <p>
+                <code>category</code> e <code>select</code> são opcionais. As chaves de imagem vão de
+                <code>image</code> a <code>image4</code>, com no máximo quatro imagens ativas por item. Adapta
+                <code>normalizeProduct()</code> no Worker se quiseres outros campos ou regras de validação.
+            </p>
+            <h3>Como os novos IDs avançam sem reutilizar IDs apagados</h3>
+            <ol>
+                <li>Na página <code>/admin/items/</code>, quando clicas no botão <code>Create</code> para abrir o formulário <code>Create Item</code>, a página pede ao Worker um ID novo em <code>POST /admin/product-ids</code>.</li>
+                <li>O Worker atualiza atomicamente <code>product_id_sequence</code> para esse domínio e grava uma reserva em <code>product_id_reservations</code>.</li>
+                <li>O número inicial é calculado a partir do maior ID numérico já registado; a sequência depois só aumenta.</li>
+                <li>Ao guardar, o Worker exige essa reserva e grava o item em D1. Ao apagar um item, a linha do produto é eliminada, mas a sequência não é reduzida.</li>
+            </ol>
+            <div class="book-tip">
+                Assim, se o item 24 for apagado, o ID 24 não volta a ser atribuído; o próximo será superior ao maior
+                número já reservado ou criado. Se uma criação falhar depois de reservar, pode ficar um salto na
+                sequência. Isso é intencional: IDs não são reciclados.
+            </div>
+            <h3>Editar e apagar</h3>
+            <ul>
+                <li>Ao abrir <code>edit.html?item=ID</code>, o script carrega o produto e as opções atuais.</li>
+                <li>O botão Save valida os dados e guarda-os no D1. A API atualiza <code>product_json</code> para a chave <code>site_origin + product_id</code>.</li>
+                <li>O botão Remove numa linha de imagem marca-a para limpeza; o ficheiro só é removido do GitHub ao guardar as alterações.</li>
+                <li>Delete item abre uma confirmação visual própria com fundo desfocado, botões Delete/Cancel, fecho com Escape e clique fora. O Worker tenta apagar a pasta de imagens no GitHub e, depois, remove o item de D1.</li>
+                <li>A vista Recycle Bin existente é apenas um placeholder; não é um sistema de arquivo/restauro. A eliminação é permanente.</li>
+            </ul>
+        </section>
 
-  if (!res.ok) {
-    throw new Error(data.error || &quot;Unable to create payment.&quot;);
-  }
+        <section class="book-section" id="images">
+            <h2>10. Como funcionam as imagens em /p</h2>
+            <p><strong>Organização:</strong> cria uma pasta dentro de <code>p/</code> para cada ID de produto e guarda as imagens desse produto nessa pasta:</p>
+            <pre><code>p/
+└── <span class="placeholder">__ITEM_ID__</span>/
+    ├── 01.jpg
+    ├── 02.png
+    └── 03.webp</code></pre>
+            <h3>O que acontece ao carregar uma imagem</h3>
+            <ul>
+                <li>O navegador envia o ficheiro em multipart para <code>POST /admin/product-images</code>.</li>
+                <li>O Worker verifica UID, tamanho máximo de 10 MB, formato MIME e assinatura real do ficheiro; os formatos aceites são JPEG, PNG, WebP e GIF.</li>
+                <li>O Worker grava o ficheiro no GitHub através da Contents API, no repositório e branch configurados no código.</li>
+                <li>A resposta contém um caminho relativo, por exemplo <code>p/24/01.jpg</code>. Esse caminho é guardado no JSON do item no D1.</li>
+                <li>A interface permite até quatro imagens ativas por produto, com preview local antes de guardar.</li>
+                <li>O seletor não aceita URL: escolhe-se um ficheiro local. A preview fica à esquerda e, em ecrãs pequenos, o nome do ficheiro e o rótulo extra ficam escondidos; o botão do seletor mantém estilo próprio.</li>
+            </ul>
+            <h3>Substituir, acrescentar e remover</h3>
+            <ul>
+                <li>Substituir uma imagem mantém a sua posição no item, mas o ficheiro novo recebe sempre o próximo número da sequência. A posição (imagem principal, segunda imagem, etc.) é independente do nome do ficheiro.</li>
+                <li>O produto é guardado primeiro no D1. Só depois o Worker confirma quais caminhos antigos já não são referenciados e os remove do GitHub.</li>
+                <li>Tanto ao acrescentar como ao substituir, <code>product_image_sequence</code> reserva um novo número por produto para evitar colisões de nomes e uploads concorrentes. O contador também considera o maior número de ficheiro já existente na pasta, para não colidir se a D1 estiver desatualizada.</li>
+                <li>Apagar uma imagem não reduz nem reutiliza a sequência. Por exemplo, se já foram usados os nomes <code>01</code>, <code>02</code> e <code>03</code>, uma substituição recebe <code>04</code>; uma imagem adicionada depois recebe <code>05</code>.</li>
+                <li>A sequência de nomes não é a quantidade de imagens atualmente ativas. Pode haver ficheiros antigos sem referência no D1, por exemplo de uploads anteriores que falharam ao guardar o item; estes não são apagados automaticamente por uma substituição nova.</li>
+                <li>Apagar o item inteiro apaga os ficheiros da pasta <code>p/ID/</code>. Se o GitHub recusar a operação, o Worker devolve erro em vez de fingir que a eliminação foi concluída.</li>
+            </ul>
+            <p>
+                Não apagues a tabela <code>product_image_sequence</code> para “limpar números”: ela existe para controlar
+                colisões e manter a sequência. Também não apagues ficheiros manualmente sem verificar se algum produto
+                ainda os referencia.
+            </p>
+        </section>
 
-  if (!data || typeof data.url !== &quot;string&quot; || !data.url) {
-    throw new Error((data &amp;&amp; data.error) || &quot;The payment service did not return a checkout link.&quot;);
-  }
+        <section class="book-section" id="tokens">
+            <h2>11. Tokens, segredos e segurança</h2>
+            <h3>Impedir a indexação das páginas admin</h3>
+            <p>
+                Para pedir aos motores de busca que não mostrem as páginas do painel nos resultados, adiciona esta tag
+                dentro do <code>&lt;head&gt;</code> de cada ficheiro HTML em <code>/admin/</code>:
+            </p>
+            <pre><code>&lt;meta name="robots" content="noindex, nofollow"&gt;</code></pre>
+            <p>
+                <code>noindex</code> pede para não incluir a página nos resultados; <code>nofollow</code> pede para não
+                seguir os links dessa página. Isto não bloqueia o acesso ao URL nem protege dados: mantém a autenticação
+                e as permissões no painel e no servidor.
+            </p>
+            <div class="book-table-wrap" role="region" aria-label="Tokens e segredos" tabindex="0">
+                <table>
+                    <thead><tr><th>Valor</th><th>Onde fica</th><th>Regra</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>FIREBASE_PROJECT_ID</code></td><td>Worker var em <code>wrangler.toml</code> ou Dashboard</td><td>Identifica o projeto esperado no token; não é uma credencial privada.</td></tr>
+                        <tr><td><code>ADMIN_UIDS</code></td><td>Secret do Cloudflare Worker</td><td>Lista de UIDs autorizados; nunca a publiques no frontend.</td></tr>
+                        <tr><td><code>GITHUB_TOKEN</code></td><td>Secret do Cloudflare Worker</td><td>Fine-grained PAT só para o repositório de imagens, com Contents read/write.</td></tr>
+                        <tr><td><code>stripe_secret_key</code></td><td>Secret do Cloudflare Worker</td><td>Restricted API key usada para criar Checkout Sessions e ler os line items. Usa este nome nos futuros sites e no código que define <code>siteConfig.stripeKey</code>.</td></tr>
+                        <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Secret do Cloudflare Worker</td><td>Signing secret <code>whsec_...</code> do endpoint webhook; é diferente da API key.</td></tr>
+                        <tr><td>Firebase Web config</td><td><code>firebase-config.js</code></td><td>Pública; restringe a API key por domínio/APIs. Não é um segredo de admin.</td></tr>
+                        <tr><td>Firebase ID token</td><td>Gerado em runtime no navegador</td><td>Enviado por HTTPS no header Authorization; não o guardes nem o publiques.</td></tr>
+                        <tr><td>Cloudflare API token</td><td>Não é necessário no código do site</td><td>Usa <code>npx wrangler login</code> para desenvolvimento manual; em CI, guarda-o como secret do CI.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3>Criar o token GitHub para imagens</h3>
+            <ol>
+                <li>Em GitHub → Settings → Developer settings, cria um <strong>Fine-grained personal access token</strong>.</li>
+                <li>Limita o acesso a apenas o repositório do site.</li>
+                <li>Concede apenas <strong>Contents: Read and write</strong> (e as permissões base obrigatórias que o GitHub selecionar).</li>
+                <li>Escolhe uma validade curta/prática e define um lembrete para o renovar.</li>
+                <li>Guarda-o como secret <code>GITHUB_TOKEN</code> no Worker, nunca em HTML, JS, GitHub Pages ou <code>wrangler.toml</code>.</li>
+            </ol>
+            <pre><code>npx wrangler secret put GITHUB_TOKEN</code></pre>
+            <p>
+                Este token é usado pelo servidor para enviar novas imagens e apagar ficheiros antigos via GitHub API. Um token
+                clássico com acesso amplo ao utilizador não é necessário. Se a branch tiver regras que bloqueiam commits
+                diretos pela API, adapta o fluxo de publicação antes de usar uploads.
+            </p>
+            <div class="book-danger">
+                Não coloques tokens em comandos que ficam no histórico do terminal, screenshots, issues públicas ou pedidos
+                ao Copilot. Para os introduzir, usa o prompt interativo do <code>wrangler secret put</code> ou o campo
+                Secret do Cloudflare Dashboard. Se um segredo for exposto, revoga-o e cria outro.
+            </div>
+        </section>
 
-  return data.url;
-}
+        <section class="book-section" id="checklist">
+            <h2>12. Testes e publicação</h2>
+            <p>Antes de ligares o domínio ou aceitares pagamentos reais, percorre esta lista:</p>
+            <ol>
+                <li>Confirma em <strong>Firebase Authentication</strong> que o fornecedor de login está ativo e que os domínios corretos estão autorizados.</li>
+                <li>Confirma que <code>ADMIN_UIDS</code> está no Worker e contém UIDs do projeto indicado por <code>FIREBASE_PROJECT_ID</code>.</li>
+                <li>Confirma em <code>wrangler.toml</code> que o binding é exatamente o nome usado pelo código e aponta para a D1 correta.</li>
+                <li>Confirma que as migrations aparecem aplicadas na D1 remota.</li>
+                <li>Confirma que <code>GITHUB_TOKEN</code> é secret do Worker, tem acesso ao repo certo e que <code>GITHUB_REPOSITORY</code>/<code>GITHUB_BRANCH</code> coincidem.</li>
+                <li>Se usas checkout, confirma que a Stripe API key e <code>STRIPE_WEBHOOK_SECRET</code> correspondem ao mesmo modo/endpoint e que os eventos estão subscritos.</li>
+                <li>Confirma a origem publicada em <code>getSiteConfig()</code>, CORS e no código que escolhe o endpoint do catálogo.</li>
+                <li>Testa com uma conta admin: criar item, abrir edição, alterar texto, adicionar/substituir/remover imagem e apagar um item de teste.</li>
+                <li>Testa com uma conta autenticada que <em>não</em> está em <code>ADMIN_UIDS</code>: os pedidos protegidos devem falhar com 403.</li>
+                <li>Testa sem sessão: as páginas HTML podem abrir, mas as operações de escrita devem falhar com 401.</li>
+                <li>Se ativaste compras, completa um Checkout de teste e confirma que o webhook grava uma encomenda em D1 e que o utilizador só consegue consultar o seu próprio histórico.</li>
+                <li>Verifica o catálogo público e a página de detalhes depois de guardar. Se o storefront ainda ler apenas <code>items.json</code>, adapta-o para consultar <code>GET /products</code>.</li>
+            </ol>
+            <p>Para testar o frontend localmente, usa a origem prevista pela allowlist do Worker. Neste código, a origem local autorizada é <code>http://localhost:5501</code>; usar outra porta ou <code>127.0.0.1</code> não é necessariamente equivalente.</p>
+            <p>
+                O Worker do Vazerk publica a API e os ficheiros estáticos juntos. O <code>wrangler.toml</code>
+                configura os assets e o <code>.assetsignore</code> limita os ficheiros públicos. Usa
+                <code>npx wrangler deploy</code> para publicar ambos; um push para a branch configurada também pode
+                iniciar um build na Cloudflare.
+            </p>
+        </section>
 
-async function comprar(productId, optionId) {
-  if (productId === undefined || productId === null || String(productId).trim() === &quot;&quot;) {
-    throw new Error(&quot;Invalid product.&quot;);
-  }
+        <section class="book-section" id="terminal">
+            <h2>13. Comandos e pedidos ao Copilot</h2>
+            <h3>Comandos de terminal (PowerShell)</h3>
+            <pre><code># Clonar o repositório do novo site
+git clone https://github.com/<span class="placeholder">__OWNER__</span>/<span class="placeholder">__REPO__</span>.git
+Set-Location <span class="placeholder">__REPO__</span>
 
-  const payload = { productId: String(productId) };
-  if (optionId !== undefined &amp;&amp; optionId !== null) {
-    payload.optionId = String(optionId);
-  }
+# Criar uma branch Git (opcional; omite se vais trabalhar na branch atual)
+git switch -c feat/admin-items
 
-  window.location.href = await criarSessaoCheckout(payload);
-}
+# Verificar alterações antes de publicar
+git status
+git diff --check
+git diff
 
-async function comprarCarrinho(items) {
-  if (!Array.isArray(items) || items.length === 0) {
-    throw new Error(&quot;Your cart is empty.&quot;);
-  }
-
-  const payloadItems = items.map((item) =&gt; {
-    if (!item || item.productId === undefined || item.productId === null) {
-      throw new Error(&quot;Your cart contains an invalid product.&quot;);
-    }
-
-    if (!Number.isInteger(item.quantity) || item.quantity &lt; 1 || item.quantity &gt; 99) {
-      throw new Error(&quot;Your cart contains an invalid quantity.&quot;);
-    }
-
-    const payloadItem = {
-      productId: String(item.productId),
-      quantity: item.quantity,
-    };
-    if (item.optionId !== undefined &amp;&amp; item.optionId !== null) {
-      payloadItem.optionId = String(item.optionId);
-    }
-    return payloadItem;
-  });
-
-  window.location.href = await criarSessaoCheckout({ items: payloadItems });
-}
-</div>
-</code></pre>
-    <pre><code>Sistema de lista de compras reazidadas
-
-cloudflare &gt; workers &amp; pages &gt; bindings
-<div class="code">
-type D1 data base; name nome-orders (x2scale-orders); value nome-orders (x2scale-orders)
-</div>
-
-no site: guardar os pedidos usando D1
-
-stripe.com &gt; developers &gt; workbench &gt; webhooks
-
-configuracoes: deixar tudo default
-your account &gt; snapshot &gt; api version default
-events:
-<div class="code">
-checkout.session.completed
-checkout.session.async_payment_succeeded
-</div>
-
-destination type: webhook endpoint
-
-destination name: nome_do_site orders (nao importa)
-
-endpoint url:
-<div class="code">
-https://x2scale.tiagorgc2002.workers.dev/stripe-webhook
-</div>
-(alterar pelo url do workers.dev do cloudflare)
-
-description: pode estar vazia
-
-Proximo Passo:
-
-copia o signing secret
-
-no terminal do VS Code, na pasta do projeto, executa:
-<div class="code">
-npx wrangler secret put STRIPE_WEBHOOK_SECRET
-</div>
-
-quando o terminal pedir o valor, cola o Signing secret (whsec_...) e carrega em Enter.
-
-proximo passo:
-no terminal do VS Code, executa:
-<div class="code">
+# Criar a D1, aplicar migrations e publicar o Worker
+npx wrangler login
+npx wrangler d1 create <span class="placeholder">__D1_DATABASE_NAME__</span>
+npx wrangler d1 migrations apply <span class="placeholder">__D1_DATABASE_NAME__</span> --remote
 npx wrangler deploy
-</div>
+npx wrangler secret put ADMIN_UIDS
+npx wrangler secret put GITHUB_TOKEN
+# Se ativaste Stripe e o Worker usa estes nomes:
+npx wrangler secret put stripe_secret_key
+npx wrangler secret put STRIPE_WEBHOOK_SECRET
+npx wrangler secret list
+
+# Publica novamente se alteraste o código depois do primeiro deploy
+npx wrangler deploy</code></pre>
+            <p>Depois de rever as alterações do site:</p>
+            <pre><code>git add admin firebase-config.js navbar.js shared-modals.js worker.js wrangler.toml migrations cloudflare.js orders.html orders.js order-details.html order-details.js success.html cancel.html firestore.rules
+git commit -m "Add admin item management"
+            # Usa esta linha apenas se criaste a branch feat/admin-items acima
+git push -u origin feat/admin-items</code></pre>
+                        <h4>O que fazem estes comandos</h4>
+                        <ul>
+                            <li><code>git add ...</code> seleciona os ficheiros indicados para entrarem no próximo commit. Não os publica ainda.</li>
+                            <li><code>git commit -m "Add admin item management"</code> guarda localmente um conjunto dos ficheiros selecionados. A opção <code>-m</code> introduz a mensagem que descreve essa alteração; podes mudar o texto.</li>
+                            <li><code># Usa esta linha...</code> é apenas um comentário para te lembrar que o comando seguinte só se aplica se criaste essa branch.</li>
+                            <li><code>git push -u origin feat/admin-items</code> envia o commit para o GitHub, para a branch <code>feat/admin-items</code>. <code>origin</code> é o nome do repositório remoto configurado pelo <code>git clone</code>; <code>-u</code> liga a branch local à remota para facilitar os próximos <code>git push</code>/<code>git pull</code>.</li>
+                            <li>Se não criaste uma branch separada, não uses o comando com <code>feat/admin-items</code>; usa <code>git push</code> para publicar a branch atual.</li>
+                        </ul>
+                        <h4>O que são os caminhos passados a <code>git add</code></h4>
+                        <ul>
+                            <li><code>admin</code>: as páginas e scripts do painel administrativo.</li>
+                            <li><code>firebase-config.js</code>: configuração pública usada para ligar o site ao Firebase.</li>
+                            <li><code>navbar.js</code> e <code>shared-modals.js</code>: menu do site, janela da conta e apresentação do link Admin.</li>
+                            <li><code>worker.js</code> e <code>wrangler.toml</code>: código da API no Cloudflare e configuração do Worker/D1.</li>
+                            <li><code>migrations</code>: ficheiros SQL que criam ou atualizam as tabelas da D1.</li>
+                            <li><code>cloudflare.js</code>, <code>orders.html</code>, <code>orders.js</code>, <code>order-details.html</code>, <code>order-details.js</code>, <code>success.html</code> e <code>cancel.html</code>: páginas e scripts opcionais de Checkout Stripe e histórico de compras.</li>
+                            <li><code>firestore.rules</code>: regras de acesso aos dados do carrinho no Firestore, se o site usar essa funcionalidade.</li>
+                        </ul>
+            <p>
+                <code>feat/admin-items</code> é a branch criada no comando anterior; não é onde o painel fica guardado.
+                Os ficheiros do painel ficam na pasta <code>/admin/items/</code>, explicada na secção 8. O comando
+                <code>git add</code> acima é um exemplo; adapta a lista e nunca adiciones ficheiros de credenciais
+                locais. Remove da linha <code>git add</code> os ficheiros opcionais que não criaste; o comando dá
+                erro se lhe passares um caminho que não existe. Faz deploy do Worker depois de confirmares o binding
+                e os secrets.
+            </p>
+            <p>
+                Para fazer push do código, usa o Git Credential Manager ou <code>gh auth login</code>. Um token GitHub
+                para autenticar o teu terminal não precisa ser guardado no repositório. O PAT <code>GITHUB_TOKEN</code>
+                deste guia é usado pelo Worker para gerir imagens, não para publicar o site no Cloudflare. Se no
+                futuro criares um workflow de GitHub Actions para publicar o Worker, guarda o Cloudflare API token e o
+                Account ID como GitHub Actions secrets; nunca os escrevas no YAML.
+            </p>
+            <h3>Pedidos prontos para o Copilot</h3>
+            <p>Escolhe apenas o pedido que precisas. Substitui os placeholders e não incluas valores secretos.</p>
+            <details>
+                <summary>Recriar a gestão de items</summary>
+            <pre><code>Quero recriar neste meu outro site a gestão de items do projeto Vazerk.
+Primeiro inspeciona a estrutura existente e não alteres ficheiros até identificar:
+- a origem/domínio do site;
+- como o catálogo atual é carregado;
+- a configuração do Firebase Auth;
+- o Worker, D1 e migrations existentes;
+- onde o site é publicado.
+
+Depois implementa um painel em /admin/items/ com lista, criação e edição,
+mantendo a estrutura do projeto. Usa Firebase Auth para obter ID tokens,
+mas valida no servidor os tokens e compara o UID com ADMIN_UIDS configurado
+como secret no Cloudflare Worker. Não confies em verificações só no browser.
+
+Guarda os produtos no D1 e as imagens no GitHub em p/ID/NN.ext. Reserva
+IDs de forma atómica e nunca reutilizes IDs apagados. Limita imagens conforme
+o projeto, valida o tipo/tamanho no servidor e apaga imagens antigas apenas
+depois de guardar as novas referências. Cria migrations e instruções de
+configuração sem copiar tokens, Firebase IDs, URLs, D1 IDs ou dados reais
+do projeto Vazerk. Usa placeholders explícitos para cada valor meu que falta.
+Faz alterações pequenas, valida JavaScript e revê git diff --check.
 </code></pre>
-  </main>
+            </details>
+            <details>
+                <summary>Adaptar o Worker a outro site</summary>
+            <pre><code>Adapta worker.js para a origem __SITE_ORIGIN__, Firebase project __FIREBASE_PROJECT_ID__,
+repositório GitHub __GITHUB_OWNER__/__GITHUB_REPOSITORY__ e branch __GITHUB_BRANCH__.
+Atualiza getSiteConfig, CORS, endpoint/API cliente, carregamento do catálogo e as
+verificações hoje específicas de Vazerk. Mantém authorizeAdmin em todas as rotas de
+escrita. Não coloques ADMIN_UIDS nem GITHUB_TOKEN em código; devem continuar secrets
+do Worker. Mostra todos os ficheiros e variáveis Cloudflare que precisam ser alterados.</code></pre>
+            </details>
+            <details>
+                <summary>Configurar Stripe e encomendas</summary>
+            <pre><code>Implementa Stripe Checkout no meu site com uma restricted API key guardada como
+Cloudflare Worker secret, nunca no browser. O browser envia apenas productId,
+optionId e quantity; o Worker valida IDs/opções e calcula o preço consultando o
+catálogo D1. Configura success_url/cancel_url para os meus URLs reais.
+
+Implementa o endpoint /stripe-webhook para snapshot events:
+checkout.session.completed e checkout.session.async_payment_succeeded.
+Verifica Stripe-Signature com STRIPE_WEBHOOK_SECRET antes de processar, guarda
+em D1 apenas sessões realmente pagas e torna a gravação idempotente. Associa a
+compra ao Firebase UID/project ID do checkout. Implementa GET /orders para
+devolver apenas encomendas do UID autenticado; não exponhas encomendas de outros
+utilizadores nem uses a página de sucesso como prova de pagamento.
+
+Cria/atualiza migrations e adapta orders.js, order-details.js, endpoints e CORS.
+Usa placeholders para os meus IDs e domínios e nunca peças nem escrevas secrets.</code></pre>
+            </details>
+        </section>
+
+        <section class="book-section" id="placeholders">
+            <h2>14. Lista de valores que tens de substituir</h2>
+            <div class="book-table-wrap" role="region" aria-label="Valores a substituir" tabindex="0">
+                <table>
+                    <thead><tr><th>Placeholder</th><th>Onde obter</th><th>Onde usar</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>__SITE_ORIGIN__</code></td><td>Domínio final com HTTPS e sem barra final.</td><td>Worker site config, CORS e eventualmente links/config do catálogo.</td></tr>
+                        <tr><td><code>__FIREBASE_PROJECT_ID__</code></td><td>Firebase Console → Project settings.</td><td>firebase-config.js e variável Worker; têm de corresponder.</td></tr>
+                        <tr><td><code>__ADMIN_UIDS__</code></td><td>Firebase Console → Authentication → Users → UID.</td><td>Secret Cloudflare Worker, nunca frontend.</td></tr>
+                        <tr><td><code>__GITHUB_OWNER__/__GITHUB_REPOSITORY__</code></td><td>URL do repositório de imagens.</td><td>Worker constant/config e PAT com acesso só a esse repo.</td></tr>
+                        <tr><td><code>__GITHUB_BRANCH__</code></td><td>Nome de uma branch existente, por exemplo <code>main</code>.</td><td>Constante <code>GITHUB_BRANCH</code> em <code>worker.js</code>; as regras de proteção são opcionais e configuradas separadamente.</td></tr>
+                        <tr><td><code>__WORKER_URL__</code></td><td>URL workers.dev ou domínio API configurado.</td><td>items-api.js, cloudflare.js, orders.js, order-details.js e código público que carrega o catálogo.</td></tr>
+                        <tr><td><code>__SUCCESS_URL__</code> / <code>__CANCEL_URL__</code></td><td>URLs publicados das páginas success e cancel.</td><td>URLs de retorno da Checkout Session no Worker.</td></tr>
+                        <tr><td><code>__STRIPE_SECRET_KEY__</code></td><td>Stripe Developers/Workbench; cria uma restricted API key.</td><td>Secret Cloudflare com o nome lido por <code>getSiteConfig()</code>; nunca frontend.</td></tr>
+                        <tr><td><code>__STRIPE_WEBHOOK_SECRET__</code></td><td>Webhook endpoint Stripe; signing secret <code>whsec_...</code>.</td><td>Secret <code>STRIPE_WEBHOOK_SECRET</code> no Worker.</td></tr>
+                        <tr><td><code>__STRIPE_WEBHOOK_URL__</code></td><td>Host público do Worker.</td><td><code>https://__WORKER_HOST__/stripe-webhook</code> na configuração Stripe.</td></tr>
+                        <tr><td><code>__WORKER_HOST__</code></td><td>Host workers.dev ou domínio API configurado.</td><td>URL do endpoint webhook Stripe.</td></tr>
+                        <tr><td><code>__D1_DATABASE_NAME__</code> e <code>__D1_DATABASE_ID__</code></td><td>Saída de <code>wrangler d1 create</code>.</td><td>wrangler.toml; nunca reutilizar o ID de outra loja sem intenção.</td></tr>
+                        <tr><td><code>__FIREBASE_WEB_API_KEY__</code> e dados Web</td><td>Firebase Console → Project settings → Your apps.</td><td>firebase-config.js; são dados públicos, mas devem ser restritos por domínio.</td></tr>
+                        <tr><td><code>GITHUB_TOKEN</code></td><td>GitHub Fine-grained PAT, Contents read/write no repo certo.</td><td>Secret Cloudflare Worker; nunca colar no código.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="book-warning">
+                Guarda separadamente os valores públicos (domínio, project ID, worker URL) e os secretos
+                (<code>ADMIN_UIDS</code>, <code>GITHUB_TOKEN</code>, Stripe API key e signing secret). Quando usares Copilot, pede-lhe para preparar
+                nomes de variáveis e placeholders; não lhe envies o conteúdo dos secrets.
+            </div>
+        </section>
+        </div>
+        </div>
+    </main>
 </body>
 </html>
