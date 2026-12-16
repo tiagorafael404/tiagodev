@@ -28,6 +28,10 @@ clientes enquanto as regras de segurança não estiverem publicadas e testadas.
 O painel usa Authentication para o login e Firestore para guardar os websites.
 As regras são a proteção dos dados: esconder a página ou exigir login apenas na
 interface não substitui as regras. A sessão termina ao fechar o navegador.
+O link Admin na navegação aparece apenas quando a sessão pode consultar
+`websites` segundo as regras do Firestore.
+A navegação guarda o último aspeto no navegador para evitar mudanças visuais
+ao carregar; o acesso continua a ser verificado pelo Firebase.
 Não guardes palavras-passe, chaves Stripe ou outros segredos nas notas.
 O painel permite criar, consultar e editar websites; a remoção ainda não está
 disponível.
