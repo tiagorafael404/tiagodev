@@ -5,7 +5,6 @@ const domainName = document.getElementById("domain-name");
 const domainExtension = document.getElementById("domain-extension");
 const domainCheck = document.getElementById("domain-check");
 const domainResult = document.getElementById("domain-result");
-const domainHelp = document.getElementById("domain-help");
 let plan = "";
 let currentRequest = null;
 let requestNumber = 0;
@@ -28,8 +27,7 @@ function resetDomainResult() {
         currentRequest = null;
     }
     domainResult.textContent = "";
-    domainResult.classList.remove("error");
-    domainHelp.hidden = true;
+    domainResult.classList.remove("error", "available");
     domainCheck.disabled = false;
 }
 
@@ -52,12 +50,6 @@ domainCheck.addEventListener("click", async () => {
     const domain = getDomain();
     if (!domain) return;
 
-    if (domainExtension.value === "pt") {
-        domainResult.textContent = "A consulta automática de domínios .pt não está disponível. Confirma a disponibilidade no site oficial .PT.";
-        domainHelp.hidden = false;
-        return;
-    }
-
     const requestId = requestNumber;
     const controller = new AbortController();
     currentRequest = controller;
@@ -73,7 +65,8 @@ domainCheck.addEventListener("click", async () => {
         if (requestId !== requestNumber) return;
 
         if (response.status === 404) {
-            domainResult.textContent = `${domain} não foi encontrado no registo. A disponibilidade final tem de ser confirmada no momento do registo.`;
+            domainResult.textContent = `${domain} parece disponível: não foi encontrado no registo. Confirma a disponibilidade no momento do registo.`;
+            domainResult.classList.add("available");
         } else if (response.ok) {
             const data = await response.json();
             if (requestId !== requestNumber) return;

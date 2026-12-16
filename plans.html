@@ -293,15 +293,19 @@
             color: var(--accent-light);
         }
 
-        .domain-help {
-            display: inline-block;
-            margin-top: 8px;
-            color: var(--accent-light);
-            font-size: 14px;
-        }
-
-        .domain-help[hidden] {
-            display: none;
+        .domain-result.available::before {
+            content: "✓";
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background: #4ac77b;
+            color: #0c0c10;
+            font-size: 13px;
+            font-weight: 800;
         }
 
         .domain-submit {
@@ -459,7 +463,6 @@
                 <div class="domain-fields">
                     <input id="domain-name" name="domain" type="text" placeholder="omeunegocio" maxlength="63" autocomplete="off" required aria-describedby="domain-instructions domain-result">
                     <select id="domain-extension" name="extension" aria-label="Extensão do domínio">
-                        <option value="pt">.pt</option>
                         <option value="com">.com</option>
                         <option value="net">.net</option>
                     </select>
@@ -467,7 +470,6 @@
                 </div>
                 <p id="domain-instructions">Escreve apenas o nome, sem espaços, pontos ou a extensão.</p>
                 <p class="domain-result" id="domain-result" role="status" aria-live="polite"></p>
-                <a class="domain-help" id="domain-help" href="https://www.pt.pt/pt/dominios/" target="_blank" rel="noopener noreferrer" hidden>Consultar domínio .pt no site oficial ↗</a>
                 <button class="plan-button domain-submit" type="submit">Continuar por email</button>
             </form>
         </section>
