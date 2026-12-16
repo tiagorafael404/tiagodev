@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /websites/{websiteId} {
+      allow read, create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "google.com"
+        && request.auth.uid == "SUBSTITUIR_PELO_UID_DO_ADMINISTRADOR";
+    }
+  }
+}

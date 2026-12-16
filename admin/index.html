@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Administração | Tiago Rafael</title>
+    <link rel="icon" href="../logo.ico" type="image/x-icon">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="top-line"></div>
+    <header class="admin-header">
+        <a class="brand" href="../index.html">Tiago Rafael <span>/ Admin</span></a>
+        <button class="text-button" id="logout-button" type="button" hidden>Terminar sessão</button>
+    </header>
+
+    <main class="admin-page">
+        <div class="page-intro">
+            <p class="section-label">Área de administração</p>
+            <h1>Os teus projetos, num só lugar.</h1>
+            <p>Gere os websites e acompanha os dados de cada cliente.</p>
+        </div>
+
+        <p class="notice" id="setup-message" role="status">A verificar a configuração do painel...</p>
+
+        <section class="panel login-panel" id="login-panel" aria-labelledby="login-title" hidden>
+            <h2 id="login-title">Iniciar sessão</h2>
+            <p>Apenas a conta de administrador pode aceder aos websites.</p>
+            <button class="primary-button" id="login-button" type="button">Entrar com Google</button>
+            <p class="form-message" id="login-message" role="alert"></p>
+        </section>
+
+        <section class="admin-content" id="admin-content" aria-labelledby="admin-title" hidden>
+            <div class="admin-menu">
+                <h2 id="admin-title">Administração</h2>
+                <button class="menu-button" id="websites-button" type="button" aria-controls="websites-section" aria-expanded="false">
+                    <span>Websites</span><span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+            <section class="websites-section" id="websites-section" aria-labelledby="websites-title" hidden>
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">Projetos</p>
+                        <h2 id="websites-title">Websites</h2>
+                    </div>
+                    <button class="primary-button" id="create-button" type="button" aria-expanded="false" aria-controls="create-panel">+ Criar</button>
+                </div>
+
+                <div class="panel create-panel" id="create-panel" hidden>
+                    <h3 id="form-title">Criar website</h3>
+                    <p>Adiciona os dados do cliente e do projeto.</p>
+                    <form id="website-form">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="client-name">Nome do cliente</label>
+                                <input id="client-name" name="clientName" type="text" maxlength="120" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="client-email">Email do cliente</label>
+                                <input id="client-email" name="clientEmail" type="email" maxlength="254" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="website-domain">Domínio</label>
+                                <input id="website-domain" name="domain" type="text" maxlength="253" placeholder="exemplo.com" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="website-plan">Plano</label>
+                                <select id="website-plan" name="plan" required>
+                                    <option value="">Selecionar plano</option>
+                                    <option value="Starter">Starter</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Premium">Premium</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="purchase-date">Data da compra</label>
+                                <input id="purchase-date" name="purchaseDate" type="date" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="website-status">Estado</label>
+                                <select id="website-status" name="status" required>
+                                    <option value="Em desenvolvimento">Em desenvolvimento</option>
+                                    <option value="Em espera">Em espera</option>
+                                    <option value="Concluído">Concluído</option>
+                                </select>
+                            </div>
+                            <div class="form-field notes-field">
+                                <label for="website-notes">Notas <span>(opcional)</span></label>
+                                <textarea id="website-notes" name="notes" rows="3" maxlength="2000"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="primary-button" id="save-button" type="submit">Guardar website</button>
+                            <button class="secondary-button" id="cancel-button" type="button">Cancelar</button>
+                        </div>
+                    </form>
+                    <p class="form-message" id="save-message" role="status"></p>
+                </div>
+
+                <p class="notice" id="websites-message" role="status"></p>
+                <div class="websites-list" id="websites-list"></div>
+            </section>
+        </section>
+    </main>
+    <script type="module" src="admin.js"></script>
+</body>
+</html>
