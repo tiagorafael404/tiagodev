@@ -7,19 +7,19 @@
     <title>Administração | Tiago Rafael</title>
     <link rel="icon" href="../logo.ico" type="image/x-icon">
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="../shared-modals.css">
 </head>
 <body>
-    <div class="top-line"></div>
-    <header class="admin-header">
-        <a class="brand" href="../index.html">Tiago Rafael <span>/ Admin</span></a>
-        <button class="text-button" id="logout-button" type="button" hidden>Terminar sessão</button>
-    </header>
+    <script src="../shared-modals.js"></script>
 
     <main class="admin-page">
         <div class="page-intro">
-            <p class="section-label">Área de administração</p>
-            <h1>Os teus projetos, num só lugar.</h1>
-            <p>Gere os websites e acompanha os dados de cada cliente.</p>
+            <div>
+                <p class="section-label">Área de administração</p>
+                <h1>Os teus projetos, num só lugar.</h1>
+                <p>Gere os websites e acompanha os dados de cada cliente.</p>
+            </div>
+            <button class="text-button" id="logout-button" type="button" hidden>Terminar sessão</button>
         </div>
 
         <p class="notice" id="setup-message" role="status">A verificar a configuração do painel...</p>

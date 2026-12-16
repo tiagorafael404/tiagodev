@@ -1,4 +1,5 @@
-document.currentScript.insertAdjacentHTML("beforebegin", `
+const sharedScript = document.currentScript;
+sharedScript.insertAdjacentHTML("beforebegin", `
     <div class="line" aria-hidden="true"></div>
     <div class="fakenavbar" aria-hidden="true"></div>
     <nav class="navbar" aria-label="Main navigation">
@@ -29,6 +30,13 @@ document.currentScript.insertAdjacentHTML("beforebegin", `
         </ul>
     </div>
 `);
+
+document.querySelectorAll(".navbar a[href], .menu3 a[href]").forEach(link => {
+    const href = link.getAttribute("href");
+    if (href.startsWith("index.html") || href.startsWith("plans.html")) {
+        link.href = new URL(href, sharedScript.src).href;
+    }
+});
 
 const menuButton = document.getElementById("more");
 const mobileMenu = document.getElementById("menu");
