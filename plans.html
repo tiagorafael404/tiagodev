@@ -40,7 +40,7 @@
             color: inherit;
         }
 
-        a:focus-visible {
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
             outline: 2px solid var(--accent-light);
             outline-offset: 4px;
         }
@@ -193,10 +193,15 @@
 
         .plan-button {
             display: block;
+            width: 100%;
             margin-top: 28px;
             padding: 13px 18px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-family: inherit;
             font-size: 14px;
             font-weight: 700;
             text-align: center;
@@ -216,6 +221,96 @@
         }
 
         .popular .plan-button:hover {
+            border-color: #d90038;
+            background: #d90038;
+        }
+
+        .plan-selection {
+            max-width: 700px;
+            margin: 32px auto 0;
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            scroll-margin-top: 120px;
+        }
+
+        .plan-selection h2 {
+            margin: 0 0 10px;
+            font-size: 24px;
+        }
+
+        .plan-selection p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .domain-form {
+            margin-top: 24px;
+        }
+
+        .domain-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .domain-fields {
+            display: flex;
+            gap: 10px;
+        }
+
+        .domain-fields input, .domain-fields select, .domain-check {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: #1b1b22;
+            color: var(--text);
+            font: inherit;
+        }
+
+        .domain-fields input {
+            flex: 1;
+        }
+
+        .domain-check {
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .domain-check:hover {
+            border-color: var(--accent-light);
+        }
+
+        .domain-result {
+            min-height: 1.6em;
+            margin: 10px 0 0;
+        }
+
+        .domain-result.error {
+            color: var(--accent-light);
+        }
+
+        .domain-help {
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--accent-light);
+            font-size: 14px;
+        }
+
+        .domain-help[hidden] {
+            display: none;
+        }
+
+        .domain-submit {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .domain-submit:hover {
             border-color: #d90038;
             background: #d90038;
         }
@@ -245,6 +340,22 @@
 
             .plan-description {
                 min-height: 0;
+            }
+
+            .plan-selection {
+                padding: 22px;
+            }
+
+            .domain-fields {
+                flex-wrap: wrap;
+            }
+
+            .domain-fields input {
+                flex-basis: 60%;
+            }
+
+            .domain-check {
+                width: 100%;
             }
         }
     </style>
@@ -284,7 +395,7 @@
                 </ul>
                 <p class="plan-limitations">Podes apresentar produtos, mas este plano não inclui compra direta no site nem pagamentos online.</p>
                 <p class="plan-ideal">Ideal para freelancers, pequenos negócios e profissionais independentes.</p>
-                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Starter">Escolher Starter</a>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Starter" data-plan="Starter">Escolher Starter</a>
             </article>
 
             <article class="plan-card popular">
@@ -311,7 +422,7 @@
                     <li>Animações simples.</li>
                 </ul>
                 <p class="plan-ideal">Ideal para restaurantes, lojas, oficinas, empresas e negócios locais.</p>
-                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Business">Escolher Business</a>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Business" data-plan="Business">Escolher Business</a>
             </article>
 
             <article class="plan-card">
@@ -336,9 +447,31 @@
                     <li>Integrações adicionais.</li>
                     <li>Maior personalização visual.</li>
                 </ul>
-                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Premium">Escolher Premium</a>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Premium" data-plan="Premium">Escolher Premium</a>
             </article>
         </div>
+
+        <section class="plan-selection" id="plan-selection" aria-labelledby="selected-plan" hidden>
+            <h2 id="selected-plan" tabindex="-1"></h2>
+            <p>Escolhe o nome que gostarias de usar para o teu website.</p>
+            <form class="domain-form" id="domain-form">
+                <label for="domain-name">Nome do domínio</label>
+                <div class="domain-fields">
+                    <input id="domain-name" name="domain" type="text" placeholder="omeunegocio" maxlength="63" autocomplete="off" required aria-describedby="domain-instructions domain-result">
+                    <select id="domain-extension" name="extension" aria-label="Extensão do domínio">
+                        <option value="pt">.pt</option>
+                        <option value="com">.com</option>
+                        <option value="net">.net</option>
+                    </select>
+                    <button class="domain-check" id="domain-check" type="button">Verificar</button>
+                </div>
+                <p id="domain-instructions">Escreve apenas o nome, sem espaços, pontos ou a extensão.</p>
+                <p class="domain-result" id="domain-result" role="status" aria-live="polite"></p>
+                <a class="domain-help" id="domain-help" href="https://www.pt.pt/pt/dominios/" target="_blank" rel="noopener noreferrer" hidden>Consultar domínio .pt no site oficial ↗</a>
+                <button class="plan-button domain-submit" type="submit">Continuar por email</button>
+            </form>
+        </section>
     </main>
+    <script src="plans.js"></script>
 </body>
 </html>
