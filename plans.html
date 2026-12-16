@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conhece os planos de criação de websites de Tiago Rafael.">
+    <title>Planos de websites | Tiago Rafael</title>
+    <link rel="icon" href="logo.ico" type="image/x-icon">
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #0c0c10;
+            --surface: #14141a;
+            --text: #f5f4f6;
+            --muted: #b6b3be;
+            --accent: #ff0042;
+            --accent-light: #ff8aa7;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--background);
+            background-image:
+                radial-gradient(ellipse at 50% 12%, rgba(76, 11, 22, 0.38), transparent 34rem),
+                linear-gradient(rgba(105, 142, 163, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(105, 142, 163, 0.055) 1px, transparent 1px);
+            background-size: auto, 72px 72px, 72px 72px;
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--accent-light);
+            outline-offset: 4px;
+        }
+
+        .plans-page {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+        }
+
+        .plans-page {
+            padding: 60px 0 100px;
+        }
+
+        .plans-intro {
+            max-width: 700px;
+            margin: 0 auto 54px;
+            text-align: center;
+        }
+
+        .section-label {
+            margin: 0 0 14px;
+            color: var(--accent-light);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .plans-intro h1 {
+            margin: 0;
+            font-size: clamp(36px, 5vw, 58px);
+            letter-spacing: -0.045em;
+            line-height: 1.1;
+        }
+
+        .plans-intro p:last-child {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .plans-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .plan-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(20, 20, 26, 0.96);
+        }
+
+        .plan-card.popular {
+            border-color: rgba(255, 0, 66, 0.75);
+            background: linear-gradient(160deg, #26151c, var(--surface) 42%);
+            box-shadow: 0 0 45px rgba(255, 0, 66, 0.08);
+        }
+
+        .plan-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .plan-name {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+
+        .plan-label {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .popular-badge {
+            flex-shrink: 0;
+            padding: 5px 9px;
+            border: 1px solid rgba(255, 138, 167, 0.25);
+            border-radius: 100px;
+            background: rgba(255, 0, 66, 0.12);
+            color: var(--accent-light);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .plan-price {
+            margin: 28px 0 0;
+            font-size: 44px;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1;
+        }
+
+        .payment-details {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .plan-description {
+            min-height: 78px;
+            margin: 24px 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .plan-features {
+            flex: 1;
+            margin: 0;
+            padding: 24px 0 0;
+            border-top: 1px solid var(--border);
+            list-style: none;
+        }
+
+        .plan-features li {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .plan-features li::before {
+            content: "✓";
+            flex-shrink: 0;
+            color: var(--accent-light);
+            font-weight: 700;
+        }
+
+        .plan-ideal {
+            margin: 15px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .plan-limitations {
+            margin: 15px 0 0;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .plan-button {
+            display: block;
+            margin-top: 28px;
+            padding: 13px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .plan-button:hover {
+            border-color: var(--accent-light);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .popular .plan-button {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .popular .plan-button:hover {
+            border-color: #d90038;
+            background: #d90038;
+        }
+
+        @media (max-width: 850px) {
+            .plans-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .plans-page {
+                width: min(100% - 32px, 450px);
+            }
+
+            .plans-page {
+                padding: 40px 0 64px;
+            }
+
+            .plans-intro {
+                margin-bottom: 36px;
+            }
+
+            .plans-list {
+                grid-template-columns: 1fr;
+            }
+
+            .plan-description {
+                min-height: 0;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="shared-modals.css">
+</head>
+<body>
+    <script src="shared-modals.js"></script>
+
+    <main class="plans-page">
+        <div class="plans-intro">
+            <p class="section-label">Criação de websites</p>
+            <h1>Um plano para cada negócio.</h1>
+            <p>Escolhe o plano certo para criar a tua presença online.</p>
+        </div>
+
+        <div class="plans-list">
+            <article class="plan-card">
+                <div class="plan-heading">
+                    <div>
+                        <h2 class="plan-name">STARTER</h2>
+                        <p class="plan-label">Para começar</p>
+                    </div>
+                </div>
+                <div class="plan-pricing">
+                    <p class="plan-price">149 €</p>
+                    <p class="payment-details">Criação: pagamento único.<br>Após 1 ano do pagamento: 20 €/ano.</p>
+                </div>
+                <p class="plan-description">Um website simples e profissional para dar presença online ao teu negócio.</p>
+                <ul class="plan-features">
+                    <li>Até 3 páginas.</li>
+                    <li>Design responsivo (telemóvel, tablet e computador).</li>
+                    <li>Formulário de contacto.</li>
+                    <li>Integração com WhatsApp.</li>
+                    <li>Ligações para redes sociais.</li>
+                    <li>SEO básico.</li>
+                    <li>Configuração do domínio.</li>
+                </ul>
+                <p class="plan-limitations">Podes apresentar produtos, mas este plano não inclui compra direta no site nem pagamentos online.</p>
+                <p class="plan-ideal">Ideal para freelancers, pequenos negócios e profissionais independentes.</p>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Starter">Escolher Starter</a>
+            </article>
+
+            <article class="plan-card popular">
+                <div class="plan-heading">
+                    <div>
+                        <h2 class="plan-name">BUSINESS</h2>
+                        <p class="plan-label">Para fazer crescer</p>
+                    </div>
+                    <span class="popular-badge">Mais popular</span>
+                </div>
+                <div class="plan-pricing">
+                    <p class="plan-price">249 €</p>
+                    <p class="payment-details">Criação: pagamento único.<br>Após 1 ano do pagamento: 20 €/ano.</p>
+                </div>
+                <p class="plan-description">Tudo o que precisas para apresentar o teu negócio de forma profissional e conquistar novos clientes.</p>
+                <ul class="plan-features">
+                    <li>Até 5 páginas. As páginas de produtos ou serviços com o mesmo modelo contam como uma só página.</li>
+                    <li>Design personalizado.</li>
+                    <li>Tudo incluído no Starter.</li>
+                    <li>Galeria de imagens ou portfólio.</li>
+                    <li>Página dinâmica de produtos ou serviços.</li>
+                    <li>Até 50 produtos ou itens.</li>
+                    <li>SEO básico melhorado.</li>
+                    <li>Animações simples.</li>
+                </ul>
+                <p class="plan-ideal">Ideal para restaurantes, lojas, oficinas, empresas e negócios locais.</p>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Business">Escolher Business</a>
+            </article>
+
+            <article class="plan-card">
+                <div class="plan-heading">
+                    <div>
+                        <h2 class="plan-name">PREMIUM</h2>
+                        <p class="plan-label">Experiência completa</p>
+                    </div>
+                </div>
+                <div class="plan-pricing">
+                    <p class="plan-price">399 €</p>
+                    <p class="payment-details">Criação: pagamento único.<br>Após 1 ano do pagamento: 20 €/ano.</p>
+                </div>
+                <p class="plan-description">Uma presença digital mais completa, com maior personalização e funcionalidades.</p>
+                <ul class="plan-features">
+                    <li>Até 8 páginas. As páginas de produtos ou serviços com o mesmo modelo contam como uma só página.</li>
+                    <li>Design altamente personalizado.</li>
+                    <li>Tudo o que está incluído no Business.</li>
+                    <li>Até 100 produtos ou itens.</li>
+                    <li>Animações e interações avançadas simples.</li>
+                    <li>SEO técnico inicial.</li>
+                    <li>Integrações adicionais.</li>
+                    <li>Maior personalização visual.</li>
+                </ul>
+                <a class="plan-button" href="mailto:x2scale@gmail.com?subject=Plano%20Premium">Escolher Premium</a>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

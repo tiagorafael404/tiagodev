@@ -18,39 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-
-
-document.getElementById("more").addEventListener("click", function() {
-    var divmenu = document.getElementById("menu");
-    
-    if (divmenu.style.display === "block") {
-      divmenu.style.display = "none";  // Mostrar a div
-    } else {
-      divmenu.style.display = "block";   // Esconder a div
-    }
-  });
-
-
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const divsFodass = document.querySelectorAll(".menubutton"); // Seleciona todas as divs com a classe 'fodass'
-
-    divsFodass.forEach(div => {
-        div.addEventListener("click", function () {
-            const divmenu = document.getElementById("menu");
-
-            if (divmenu.style.display === "block") {
-                divmenu.style.display = "none"; // Esconde a div
-            } else {
-                divmenu.style.display = "block"; // Mostra a div
-            }
-        });
-    });
-});
-
-
-
-document.getElementById("contactme").addEventListener("click", function() {
+document.getElementById("contactme").addEventListener("click", function(event) {
+    event.preventDefault();
     var divmenu = document.getElementById("contact");
   
     // Verifica se a div já está visível com a classe "show"
@@ -71,7 +40,8 @@ document.getElementById("contactme").addEventListener("click", function() {
     }
   });
 
-  document.getElementById("contactme-phone").addEventListener("click", function() {
+  document.getElementById("contactme-phone").addEventListener("click", function(event) {
+    event.preventDefault();
     var divmenu = document.getElementById("contact");
   
     // Verifica se a div já está visível com a classe "show"
@@ -127,15 +97,4 @@ document.getElementById("contactme").addEventListener("click", function() {
       cat.style.animationName = catAnimations[catAnimationIndex];
     });
   }
-  
-
-const navbar = document.querySelector(".navbar");
-
-window.addEventListener("scroll", () => {
-    if (window.scrollY > 300) {
-        navbar.classList.add("scrolled");
-    } else {
-        navbar.classList.remove("scrolled");
-    }
-});
 
