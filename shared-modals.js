@@ -1,29 +1,70 @@
 const sharedScript = document.currentScript;
+const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
+const language = isPortuguese ? "pt" : "en";
+const otherLanguage = isPortuguese ? "en" : "pt";
+const homeUrl = new URL(`${language}/`, sharedScript.src);
+const otherHomeUrl = new URL(`${otherLanguage}/`, sharedScript.src);
+if (location.hash === "#projects") otherHomeUrl.hash = location.hash;
+const text = isPortuguese ? {
+    navigation: "Navegação principal",
+    home: "Início",
+    projects: "Projetos",
+    plans: "Planos",
+    contact: "Contacto",
+    openMenu: "Abrir menu",
+    closeMenu: "Fechar menu",
+    login: "Iniciar sessão",
+    logout: "Terminar sessão",
+    loginDescription: "Usa a tua conta Google para iniciar sessão.",
+    googleLogin: "Entrar com Google",
+    closeLogin: "Fechar janela de login",
+    loginFailed: "Não foi possível iniciar sessão. Verifica se o pop-up é permitido e tenta novamente.",
+    logoutFailed: "Não foi possível terminar sessão. Tenta novamente.",
+    sessionFailed: "Não foi possível verificar a sessão. Recarrega a página e tenta novamente.",
+    setupFailed: "Não foi possível iniciar o login. Verifica a ligação e recarrega a página."
+} : {
+    navigation: "Main navigation",
+    home: "Home",
+    projects: "Projects",
+    plans: "Plans",
+    contact: "Contact Me",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    login: "Sign in",
+    logout: "Sign out",
+    loginDescription: "Use your Google account to sign in.",
+    googleLogin: "Sign in with Google",
+    closeLogin: "Close sign-in window",
+    loginFailed: "Could not sign in. Check that pop-ups are allowed and try again.",
+    logoutFailed: "Could not sign out. Please try again.",
+    sessionFailed: "Could not verify your session. Reload the page and try again.",
+    setupFailed: "Could not start sign-in. Check your connection and reload the page."
+};
 sharedScript.insertAdjacentHTML("beforebegin", `
     <div class="line" aria-hidden="true"></div>
     <div class="fakenavbar" aria-hidden="true"></div>
-    <nav class="navbar" aria-label="Main navigation">
+    <nav class="navbar" aria-label="${text.navigation}">
         <div class="navbar-area">
             <div class="logotitle">
-                <a class="logo" href="index.html" aria-label="Tiago Rafael - Home"></a>
+                <a class="logo" href="index.html" aria-label="Tiago Rafael - ${text.home}"></a>
                 <a class="domain" href="index.html">Tiago Rafael</a>
             </div>
             <div class="menu">
                 <ul>
                     <li class="admin-link" hidden><a href="admin/">Admin</a></li>
                     <li><button class="account-button" type="button" disabled>Login</button></li>
-                    <li><a href="index.html#projects">Projects</a></li>
-                    <li><a href="plans.html">Plans</a></li>
-                    <li class="contactme" id="contactme"><a href="mailto:x2scale@gmail.com">Contact Me</a></li>
+                    <li><a href="index.html#projects">${text.projects}</a></li>
+                    <li><a href="plans.html">${text.plans}</a></li>
+                    <li class="contactme" id="contactme"><a href="mailto:x2scale@gmail.com">${text.contact}</a></li>
                 </ul>
             </div>
             <div class="language-switcher">
-                <button class="language-button" id="language-button" type="button" aria-expanded="false" aria-controls="language-options">en</button>
+                <button class="language-button" id="language-button" type="button" aria-label="${isPortuguese ? "Idioma" : "Language"}" aria-expanded="false" aria-controls="language-options">${language}</button>
                 <div class="language-options" id="language-options" hidden>
-                    <span class="language-option" lang="pt">pt</span>
+                    <a class="language-option" href="${otherHomeUrl.href}" lang="${otherLanguage}">${otherLanguage}</a>
                 </div>
             </div>
-            <button class="menu2" id="more" type="button" aria-label="Open menu" aria-controls="menu" aria-expanded="false">
+            <button class="menu2" id="more" type="button" aria-label="${text.openMenu}" aria-controls="menu" aria-expanded="false">
                 <span aria-hidden="true">☰</span>
             </button>
         </div>
@@ -32,19 +73,19 @@ sharedScript.insertAdjacentHTML("beforebegin", `
         <ul>
             <li class="admin-link" hidden><a href="admin/" class="menubutton">Admin</a></li>
             <li><button class="account-button" type="button" disabled>Login</button></li>
-            <li><a href="index.html#projects" class="menubutton">Projects</a></li>
-            <li><a href="plans.html" class="menubutton">Plans</a></li>
-            <li class="contactme" id="contactme-phone"><a href="mailto:x2scale@gmail.com" class="menubutton">Contact me</a></li>
+            <li><a href="index.html#projects" class="menubutton">${text.projects}</a></li>
+            <li><a href="plans.html" class="menubutton">${text.plans}</a></li>
+            <li class="contactme" id="contactme-phone"><a href="mailto:x2scale@gmail.com" class="menubutton">${text.contact}</a></li>
         </ul>
     </div>
     <div class="login-overlay" id="login-overlay" hidden>
         <div class="login-window" role="dialog" aria-modal="true" aria-labelledby="shared-login-title">
             <div class="login-header">
-                <h2 id="shared-login-title">Iniciar sessão</h2>
-                <button class="login-close" id="login-close" type="button" aria-label="Fechar janela de login">×</button>
+                <h2 id="shared-login-title">${text.login}</h2>
+                <button class="login-close" id="login-close" type="button" aria-label="${text.closeLogin}">×</button>
             </div>
-            <p id="login-description">Usa a tua conta Google para iniciar sessão.</p>
-            <button class="google-login" id="google-login" type="button">Entrar com Google</button>
+            <p id="login-description">${text.loginDescription}</p>
+            <button class="google-login" id="google-login" type="button">${text.googleLogin}</button>
             <p class="login-error" id="shared-login-error" role="alert"></p>
         </div>
     </div>
@@ -52,7 +93,11 @@ sharedScript.insertAdjacentHTML("beforebegin", `
 
 document.querySelectorAll(".navbar a[href], .menu3 a[href]").forEach(link => {
     const href = link.getAttribute("href");
-    if (href.startsWith("index.html") || href.startsWith("plans.html") || href === "admin/") {
+    if (href.startsWith("index.html")) {
+        const destination = new URL(homeUrl);
+        destination.hash = new URL(href, sharedScript.src).hash;
+        link.href = destination.href;
+    } else if (href.startsWith("plans.html") || href === "admin/") {
         link.href = new URL(href, sharedScript.src).href;
     }
 });
@@ -127,7 +172,7 @@ if (savedNavbar && savedNavbar.loggedIn) {
 function setMenuOpen(open) {
     mobileMenu.hidden = !open;
     menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuButton.setAttribute("aria-label", open ? text.closeMenu : text.openMenu);
 }
 
 languageButton.addEventListener("click", () => {
@@ -171,7 +216,7 @@ updateNavbar();
 function openLoginWindow(focusTarget, message = "") {
     previousFocus = focusTarget;
     loginError.textContent = message;
-    loginTitle.textContent = currentUser ? "Terminar sessão" : "Iniciar sessão";
+    loginTitle.textContent = currentUser ? text.logout : text.login;
     loginDescription.hidden = Boolean(currentUser) || !accountAuth;
     googleLogin.hidden = Boolean(currentUser) || !accountAuth;
     loginOverlay.hidden = false;
@@ -224,7 +269,7 @@ googleLogin.addEventListener("click", async () => {
         await signInWithGoogle(accountAuth, new googleProvider());
     } catch (error) {
         console.error("Erro ao iniciar sessão com Google:", error);
-        loginError.textContent = "Não foi possível iniciar sessão. Verifica se o pop-up é permitido e tenta novamente.";
+        loginError.textContent = text.loginFailed;
     } finally {
         googleLogin.disabled = false;
     }
@@ -244,7 +289,7 @@ accountButtons.forEach(button => {
             await signOutAccount(accountAuth);
         } catch (error) {
             console.error("Erro ao terminar sessão:", error);
-            openLoginWindow(focusTarget, "Não foi possível terminar sessão. Tenta novamente.");
+            openLoginWindow(focusTarget, text.logoutFailed);
         } finally {
             accountButtons.forEach(accountButton => { accountButton.disabled = false; });
         }
@@ -311,7 +356,7 @@ async function setupAccount() {
             saveNavbar(false, false);
             currentUser = null;
             accountAuth = null;
-            accountError = "Não foi possível verificar a sessão. Recarrega a página e tenta novamente.";
+            accountError = text.sessionFailed;
             accountButtons.forEach(button => {
                 button.textContent = "Login";
                 button.disabled = false;
@@ -329,7 +374,7 @@ async function setupAccount() {
         saveNavbar(false, false);
         accountButtons.forEach(button => { button.textContent = "Login"; });
         accountAuth = null;
-        accountError = "Não foi possível iniciar o login. Verifica a ligação e recarrega a página.";
+        accountError = text.setupFailed;
         accountButtons.forEach(button => { button.disabled = false; });
         console.error("Não foi possível iniciar o login:", error);
     }

@@ -68,6 +68,7 @@ html {
 
 .language-option {
     border: 0;
+    text-decoration: none;
 }
 
 .navbar {
