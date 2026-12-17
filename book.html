@@ -546,7 +546,7 @@
                 O endpoint <code>GET /products</code> devolve os items públicos do D1. A compra envia IDs/quantidades
                 para o Worker, que procura os preços atuais no catálogo e cria a sessão Stripe. Um webhook assinado
                 regista a compra paga em D1. Os pedidos de gestão usam <code>Authorization: Bearer ID_TOKEN</code> e
-                passam por <code>authorizeAdmin()</code> no <a href="worker.js">worker.js</a>.
+                passam por <code>authorizeAdmin()</code> no <code>worker.js</code>.
             </p>
             <div class="book-danger">
                 <strong>Limite importante do sistema atual:</strong> os ficheiros HTML em <code>/admin/</code> são
@@ -630,7 +630,7 @@
                         <tr><td><a href="cloudflare.js">cloudflare.js</a></td><td>Cliente de checkout: envia item/carrinho e ID token, sem guardar a chave Stripe.</td></tr>
                         <tr><td><a href="orders.js">orders.js</a></td><td>Mostra ao utilizador autenticado apenas as encomendas da sua conta.</td></tr>
                         <tr><td><a href="order-details.js">order-details.js</a></td><td>Carrega o detalhe de uma encomenda pertencente ao utilizador autenticado.</td></tr>
-                        <tr><td><a href="worker.js">worker.js</a></td><td>Autorização, regras de validação, D1 e operações do GitHub API.</td></tr>
+                        <tr><td><code>worker.js</code></td><td>Autorização, regras de validação, D1 e operações do GitHub API.</td></tr>
                         <tr><td><a href="wrangler.toml">wrangler.toml</a></td><td>Nome do Worker, variáveis públicas e ligação à base D1.</td></tr>
                     </tbody>
                 </table>
@@ -657,9 +657,9 @@
             <h3>Editar o Worker no VS Code e publicar com Wrangler</h3>
             <p>
                 O VS Code não edita diretamente o Worker que está na Cloudflare. Edita o ficheiro local do projeto
-                e o Wrangler envia essa versão para a Cloudflare. Neste projeto, o ficheiro de entrada é
-                <a href="worker.js">worker.js</a> e <a href="wrangler.jsonc">wrangler.jsonc</a> indica
-                <code>main = "worker.js"</code>. Não copies o <code>worker.js</code> público do Vazerk para o
+                e o Wrangler envia essa versão para a Cloudflare. Neste projeto, o ficheiro de entrada
+                <code>worker.js</code> é indicado por <code>"main": "worker.js"</code> em
+                <code>wrangler.jsonc</code>. Não copies o <code>worker.js</code> público do Vazerk para o
                 TiagoDev: usa o código do repositório do TiagoDev, porque as rotas, domínios e recursos são próprios
                 de cada site.
             </p>
@@ -899,7 +899,7 @@ npx wrangler d1 migrations list <span class="placeholder">__D1_DATABASE_NAME__</
 
             <h3>5.3 Adaptar o Worker ao novo site</h3>
             <p>
-                <strong>Onde editar:</strong> no VS Code, abre o ficheiro <a href="worker.js">worker.js</a> que está
+                <strong>Onde editar:</strong> no VS Code, abre o ficheiro <code>worker.js</code> que está
                 na pasta principal do projeto. Não fica no Firebase Console (Authentication ou Firestore), no
                 Cloudflare Dashboard nem em <a href="admin/items/items-api.js">items-api.js</a>.
             </p>
@@ -964,7 +964,7 @@ const GITHUB_BRANCH = "main";</code></pre>
             <div class="book-warning">
                 O código de Worker antigo guardado em <code>bookextra.odg</code> serve como registo histórico, não como
                 implementação para copiar: não tinha allowlist de UIDs admin, aceitava uma origem CORS demasiado ampla
-                e lia o catálogo diretamente de <code>items.json</code>. Usa o <a href="worker.js">worker.js atual</a>
+                e lia o catálogo diretamente de <code>items.json</code>. Usa o <code>worker.js</code> atual
                 como referência e mantém a validação de origem, token, UID e dados no servidor.
             </div>
             <p>
