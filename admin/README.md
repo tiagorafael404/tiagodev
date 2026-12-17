@@ -89,3 +89,18 @@ O Worker permite pedidos do site e dos portos locais listados no próprio
 ficheiro. Se o servidor local usar outro porto, ajusta a lista antes de testar.
 Para produção são necessários uma implementação live separada, proteção
 adequada contra abuso e testes completos antes de aceitar cobranças reais.
+
+## Publicação automática do Worker
+
+O workflow `.github/workflows/deploy-worker.yml` testa e publica `worker.js`
+quando esse ficheiro, os testes ou o próprio workflow mudam na branch `main`.
+Também pode ser iniciado manualmente em GitHub Actions. O segredo do
+repositório `CLOUDFLARE_API_TOKEN` deve ter acesso de edição apenas ao Worker
+`tiagodev`. O workflow tem de estar publicado no GitHub antes de funcionar.
+
+A publicação usa o endpoint de substituição de conteúdo da API Cloudflare:
+mantém a configuração e os bindings existentes, incluindo secrets. Esse
+endpoint é classificado como legado pela Cloudflare; acompanha a sua
+disponibilidade. Este método pressupõe que o Worker continua a ser um único
+módulo `worker.js`. Alterações à configuração são feitas separadamente na
+Cloudflare. O site continua a ser publicado separadamente pelo GitHub Pages.
