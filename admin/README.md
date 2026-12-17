@@ -47,9 +47,9 @@ tratamento manual, não é registado automaticamente.
 Antes de ativar o teste:
 
 1. O `wrangler.jsonc` configura o Worker `tiagodev`, o `worker.js` e os assets
-   estáticos da raiz. O workflow de GitHub Actions publica o código e o site
-   juntos; o domínio `tiagodev.com` continua no GitHub Pages até ser migrado
-   separadamente.
+   estáticos da raiz, além do domínio personalizado `tiagodev.com` já associado
+   a esse Worker. O workflow de GitHub Actions publica o código e o site juntos
+   e mantém esse domínio; não altera o DNS.
 2. No Firestore `tiagodev-28744`, verifica que as regras bloqueiam acesso
    público à coleção `pendingPlanPayments`. Configura uma política TTL para
    o campo `expiresAt` dessa coleção antes de testar: os dados pendentes

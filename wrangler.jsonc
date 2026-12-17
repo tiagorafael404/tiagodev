@@ -7,6 +7,12 @@
   "workers_dev": true,
   "preview_urls": true,
   "keep_vars": true,
+  "routes": [
+    {
+      "pattern": "tiagodev.com",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true
   },
