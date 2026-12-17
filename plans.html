@@ -22,6 +22,10 @@
             box-sizing: border-box;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         body {
             margin: 0;
             background-color: var(--background);
@@ -509,6 +513,7 @@
         <section class="plan-selection" id="plan-selection" aria-labelledby="selected-plan" hidden>
             <h2 id="selected-plan" tabindex="-1"></h2>
             <p>Escolhe o nome que gostarias de usar para o teu website.</p>
+            <p id="checkout-test-notice" hidden>Pagamento em modo de teste: não serão efetuadas cobranças reais.</p>
             <form class="domain-form" id="domain-form">
                 <label for="domain-name">Nome do domínio</label>
                 <div class="domain-fields">
@@ -560,6 +565,9 @@
                 </div>
                 <button class="plan-button domain-submit" type="submit">Continuar por email</button>
             </form>
+            <p id="checkout-message" role="status" aria-live="polite"></p>
+            <div id="checkout" hidden></div>
+            <button class="plan-button" id="checkout-back" type="button" hidden>Voltar aos dados</button>
         </section>
     </main>
     <script src="plans.js"></script>

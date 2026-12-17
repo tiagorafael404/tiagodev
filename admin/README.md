@@ -35,3 +35,57 @@ ao carregar; o acesso continua a ser verificado pelo Firebase.
 Não guardes palavras-passe, chaves Stripe ou outros segredos nas notas.
 O painel permite criar, consultar e editar websites; a remoção ainda não está
 disponível.
+
+## Checkout Stripe em teste
+
+O fluxo normal de `plans.html` continua a abrir o email. O checkout embebido
+está acessível apenas com `?stripe_test=1` e avisa que não há cobrança real.
+O Worker só aceita chaves Stripe de teste e não implementa pagamentos reais
+nem cobrança automática dos 20 €/ano. O domínio indicado é guardado para
+tratamento manual, não é registado automaticamente.
+
+Antes de ativar o teste:
+
+1. Preserva as rotas existentes ao publicar `worker.js` no Worker `tiagodev`.
+   O site `tiagodev.com` é publicado separadamente; publicar o Worker não
+   publica os ficheiros HTML/JS do site.
+2. No Firestore `tiagodev-28744`, verifica que as regras bloqueiam acesso
+   público à coleção `pendingPlanPayments`. Configura uma política TTL para
+   o campo `expiresAt` dessa coleção antes de testar: os dados pendentes
+   expiram após 14 dias e o Firestore elimina-os de forma assíncrona.
+   Confirma também que o painel só é acessível ao administrador.
+3. Cria uma conta de serviço Google dedicada, com as permissões Firestore
+   necessárias para criar, ler e eliminar documentos. Contas de serviço usam
+   IAM e ignoram as regras do Firestore; restringe o seu acesso ao mínimo e
+   protege a chave privada. Os testes criam websites identificados como
+   **Teste — sem cobrança real** no mesmo projeto usado pelo painel.
+4. Configura no Worker as variáveis `FIREBASE_PROJECT_ID`,
+   `FIREBASE_SERVICE_ACCOUNT_EMAIL` e `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`).
+   Guarda como **secrets**, nunca no Git ou no chat, a chave privada em
+   `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY`, a chave Stripe de teste em
+   `stripe_secret_key` e, após o passo seguinte, `STRIPE_WEBHOOK_SECRET`.
+5. Na Stripe em modo de teste, cria um webhook para
+   `https://tiagodev.tiagorgc2002.workers.dev/api/plans/test-webhook`,
+   com snapshot events `checkout.session.completed` e
+   `checkout.session.async_payment_succeeded`, usando a versão de API
+   `2026-11-18.endive`. Guarda o signing secret desse endpoint como o secret
+   `STRIPE_WEBHOOK_SECRET`. Não uses credenciais nem eventos live.
+6. Adiciona o binding de rate limiting `PLAN_TEST_RATE_LIMITER`, com um
+   `namespace_id` numérico exclusivo na conta e `simple` com `limit: 5` e
+   `period: 60`. É aplicado por localização, globalmente e por IP, pelo que
+   não constitui um limite global estrito. A configuração equivalente no
+   Wrangler usa `ratelimits`; não substituas a configuração existente do
+   Worker sem a rever. Verifica também a proteção contra abuso e o custo.
+7. Só depois de configurar e verificar tudo, define `PAYMENTS_TEST_ENABLED`
+   como `true`. A sua ausência ou `false` impede novos checkouts; mantém o
+   webhook e os seus secrets configurados até todos os pagamentos pendentes
+   terem sido processados.
+8. Abre `https://tiagodev.com/plans.html?stripe_test=1`, escolhe um plano e
+   usa os dados de teste da Stripe. Confirma que o webhook foi entregue e que
+   o registo aparece no painel como teste. Testa também falhas de pagamento
+   e entregas duplicadas. O teste não altera nem elimina os websites existentes.
+
+O Worker permite pedidos do site e dos portos locais listados no próprio
+ficheiro. Se o servidor local usar outro porto, ajusta a lista antes de testar.
+Para produção são necessários uma implementação live separada, proteção
+adequada contra abuso e testes completos antes de aceitar cobranças reais.

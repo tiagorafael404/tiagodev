@@ -5,13 +5,34 @@ const domainName = document.getElementById("domain-name");
 const domainExtension = document.getElementById("domain-extension");
 const domainCheck = document.getElementById("domain-check");
 const domainResult = document.getElementById("domain-result");
+const checkoutMessage = document.getElementById("checkout-message");
+const checkoutContainer = document.getElementById("checkout");
+const checkoutBack = document.getElementById("checkout-back");
+const testCheckout = new URLSearchParams(window.location.search).get("stripe_test") === "1";
+const checkoutApi = "https://tiagodev.tiagorgc2002.workers.dev/api/plans/test-checkout";
 let plan = "";
 let currentRequest = null;
 let requestNumber = 0;
+let checkout = null;
+let checkoutLoading = false;
+
+if (testCheckout) {
+    document.getElementById("checkout-test-notice").hidden = false;
+    domainForm.querySelector('[type="submit"]').textContent = "Continuar para pagamento de teste";
+    if (new URLSearchParams(window.location.search).has("session_id")) {
+        planSelection.hidden = false;
+        selectedPlan.textContent = "Pagamento de teste";
+        checkoutMessage.textContent = "A tentativa de pagamento terminou. A confirmação é processada pela Stripe.";
+    }
+}
 
 document.querySelectorAll("[data-plan]").forEach(button => {
     button.addEventListener("click", event => {
         event.preventDefault();
+        if (checkoutLoading || checkout) {
+            checkoutMessage.textContent = "Volta aos dados antes de escolher outro plano.";
+            return;
+        }
         plan = button.dataset.plan;
         selectedPlan.textContent = `Plano selecionado: ${plan}`;
         planSelection.hidden = false;
@@ -92,7 +113,27 @@ domainCheck.addEventListener("click", async () => {
     }
 });
 
-domainForm.addEventListener("submit", event => {
+checkoutBack.addEventListener("click", () => {
+    if (checkout) checkout.destroy();
+    checkout = null;
+    checkoutContainer.hidden = true;
+    checkoutBack.hidden = true;
+    domainForm.hidden = false;
+    checkoutMessage.textContent = "";
+});
+
+function loadStripe() {
+    if (window.Stripe) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://js.stripe.com/endive/stripe.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Não foi possível carregar a Stripe."));
+        document.head.append(script);
+    });
+}
+
+domainForm.addEventListener("submit", async event => {
     event.preventDefault();
     const domain = getDomain();
     if (!domain) return;
@@ -102,6 +143,48 @@ domainForm.addEventListener("submit", event => {
     const phoneCountry = fields.get("phoneCountry");
     const phone = fields.get("phone").trim();
     const notes = fields.get("notes").trim();
+    if (testCheckout) {
+        if (checkoutLoading || checkout) return;
+        if (!plan) {
+            checkoutMessage.textContent = "Escolhe um plano antes de continuar.";
+            return;
+        }
+        checkoutLoading = true;
+        const submit = domainForm.querySelector('[type="submit"]');
+        submit.disabled = true;
+        checkoutMessage.textContent = "A preparar o pagamento de teste...";
+        try {
+            await loadStripe();
+            const response = await fetch(checkoutApi, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ plan, name, email, phoneCountry, phone, domain, notes })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Não foi possível iniciar o pagamento.");
+            if (!result.publishableKey?.startsWith("pk_test_") || !result.clientSecret) {
+                throw new Error("Configuração de teste inválida.");
+            }
+            const stripe = window.Stripe(result.publishableKey);
+            checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(result.clientSecret) });
+            checkoutContainer.hidden = false;
+            checkout.mount("#checkout");
+            domainForm.hidden = true;
+            checkoutBack.hidden = false;
+            checkoutMessage.textContent = "";
+            checkoutContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+            if (checkout) checkout.destroy();
+            checkout = null;
+            checkoutContainer.hidden = true;
+            console.error("Erro no pagamento de teste:", error);
+            checkoutMessage.textContent = error.message || "Não foi possível iniciar o pagamento de teste.";
+        } finally {
+            checkoutLoading = false;
+            submit.disabled = false;
+        }
+        return;
+    }
     const subject = encodeURIComponent(`Plano ${plan}`);
     const body = encodeURIComponent(`Olá, gostaria de saber mais sobre o plano ${plan}.\n\nNome: ${name}\nEmail: ${email}\nPaís: ${phoneCountry}\nTelefone: ${phone}\nDomínio pretendido: ${domain}\nNotas: ${notes || "Sem notas adicionais."}`);
     window.location.href = `mailto:x2scale@gmail.com?subject=${subject}&body=${body}`;

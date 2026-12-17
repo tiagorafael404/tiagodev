@@ -100,7 +100,9 @@ function renderWebsites(documents) {
         addDetail(details, "Cliente", website.clientName);
         addDetail(details, "Email", website.clientEmail);
         addDetail(details, "Domínio", website.domain);
+        if (website.phone) addDetail(details, "Telefone", website.phone);
         addDetail(details, "Plano", website.plan);
+        if (website.paymentMode === "teste") addDetail(details, "Pagamento", "Teste — sem cobrança real");
         addDetail(details, "Estado", website.status);
         const date = typeof website.purchaseDate === "string" ? website.purchaseDate : "";
         const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
