@@ -311,7 +311,7 @@ export default {
     }
 
     if (url.pathname === '/health') {
-      return new Response('ok', { headers: { 'content-type': 'text/plain;charset=UTF-8' } });
+      return new Response('teste certo', { headers: { 'content-type': 'text/plain;charset=UTF-8' } });
     }
 
     return env.ASSETS.fetch(request);

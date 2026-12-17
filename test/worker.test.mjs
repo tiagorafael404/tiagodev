@@ -102,7 +102,9 @@ test('checkout de teste valida, regista e processa o webhook sem duplicados', as
     return documents.has(key) ? Response.json(documents.get(key)) : new Response(null, { status: 404 });
   });
 
-  assert.equal((await worker.fetch(new Request('https://worker.example/health'), env)).status, 200);
+  const health = await worker.fetch(new Request('https://worker.example/health'), env);
+  assert.equal(health.status, 200);
+  assert.equal(await health.text(), 'teste certo');
   assert.equal((await worker.fetch(request('/api/plans/test-checkout', input, { origin: 'https://other.example' }), env)).status, 403);
   assert.equal((await worker.fetch(request('/api/plans/test-checkout', input), { ...env, stripe_secret_key: 'sk_live_example' })).status, 503);
   assert.equal((await worker.fetch(request('/api/plans/test-checkout', input), { ...env, PLAN_TEST_RATE_LIMITER: null })).status, 503);
