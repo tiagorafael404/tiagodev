@@ -99,6 +99,7 @@ function renderWebsites(documents) {
         editButton.addEventListener("click", () => openWebsiteForm(documentSnapshot));
         addDetail(details, "Cliente", website.clientName);
         addDetail(details, "Email", website.clientEmail);
+        addDetail(details, "Domínio", website.domain);
         addDetail(details, "Plano", website.plan);
         addDetail(details, "Estado", website.status);
         const date = typeof website.purchaseDate === "string" ? website.purchaseDate : "";
