@@ -17,8 +17,10 @@ node_modules
 /CNAME
 /TODO.md
 *.md
+*.json
 *.log
 *.pid
+*.mjs
 /test/
 /admin/README.md
 /admin/firestore.rules
