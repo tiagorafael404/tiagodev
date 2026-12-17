@@ -649,11 +649,42 @@
             <ol>
                 <li><strong>No GitHub:</strong> cria ou escolhe o repositório e envia os ficheiros do site. Confirma qual é a branch de produção, por exemplo <code>main</code>.</li>
                 <li><strong>No projeto:</strong> configura o <code>wrangler.toml</code> com o nome do Worker, o ficheiro <code>worker.js</code> e a pasta de assets. Se os ficheiros públicos estiverem na raiz, usa <code>.assetsignore</code> para impedir a publicação de ficheiros internos. O ficheiro deste projeto usa uma lista de inclusão: acrescenta aí novos ficheiros públicos criados na raiz.</li>
-                <li><strong>No Cloudflare:</strong> em <strong>Workers &amp; Pages</strong>, cria uma aplicação Worker ligada ao repositório e escolhe a branch de produção. Para esta configuração, usa <code>npx wrangler deploy</code> como comando de deploy.</li>
+                <li><strong>Escolhe um método de publicação:</strong> podes ligar o repositório GitHub a <strong>Workers Builds</strong> para publicar automaticamente em cada push, ou publicar manualmente pelo terminal do VS Code com Wrangler (passos abaixo). Evita manter dois processos a publicar o mesmo Worker sem saber qual é a fonte de verdade.</li>
                 <li><strong>Antes de mudar o domínio:</strong> abre o endereço <code>workers.dev</code> e confirma que as páginas, imagens e funcionalidades necessárias funcionam.</li>
                 <li><strong>Quando estiver pronto:</strong> adiciona o domínio em <strong>Workers &amp; Pages → Worker → Settings → Domains &amp; Routes</strong> e segue as instruções do Cloudflare. Verifica também <code>www</code>, HTTPS e eventuais registos de email antes de alterar o DNS.</li>
-                <li><strong>Para atualizar:</strong> faz commit e push para a branch ligada. Confirma no Cloudflare que o build terminou com sucesso antes de verificar o site.</li>
+                <li><strong>Se escolheste Workers Builds:</strong> para atualizar, faz commit e push para a branch ligada e confirma no Cloudflare que o build terminou com sucesso. Com Wrangler, publica pelo terminal conforme os passos abaixo.</li>
             </ol>
+            <h3>Editar o Worker no VS Code e publicar com Wrangler</h3>
+            <p>
+                O VS Code não edita diretamente o Worker que está na Cloudflare. Edita o ficheiro local do projeto
+                e o Wrangler envia essa versão para a Cloudflare. Neste projeto, o ficheiro de entrada é
+                <a href="worker.js">worker.js</a> e <a href="wrangler.toml">wrangler.toml</a> indica
+                <code>main = "worker.js"</code>. Não copies o <code>worker.js</code> público do Vazerk para o
+                TiagoDev: usa o código do repositório do TiagoDev, porque as rotas, domínios e recursos são próprios
+                de cada site.
+            </p>
+            <ol>
+                <li><strong>Abre a pasta certa:</strong> no VS Code escolhe <strong>File → Open Folder</strong> e abre a raiz do repositório do TiagoDev — a pasta que contém o <code>worker.js</code> e o <code>wrangler.toml</code> desse site. Se já existe um repositório com o código do TiagoDev, continua a usá-lo; não abras a pasta do Vazerk por engano.</li>
+                <li><strong>Instala o Wrangler no projeto:</strong> instala Node.js e npm, abre o terminal integrado do VS Code na raiz do projeto e executa <code>npm install --save-dev wrangler</code>. Isto regista a ferramenta no projeto e evita depender de uma instalação global.</li>
+                <li><strong>Autentica a conta correta:</strong> executa <code>npx wrangler login</code> e, no browser que abrir, entra na conta Cloudflare do TiagoDev e autoriza o acesso. Se o Wrangler estiver autenticado na conta errada, executa primeiro <code>npx wrangler logout</code>. Depois executa <code>npx wrangler whoami</code> para confirmar a sessão. Se usares várias contas nesta máquina, consulta também a documentação de <a href="https://developers.cloudflare.com/workers/wrangler/profiles/">perfis Wrangler</a>.</li>
+                <li><strong>Se o código só existe no Dashboard:</strong> numa pasta de projeto própria, executa <code>npx wrangler init --from-dash __WORKER_NAME__</code> para obter uma cópia inicial do Worker existente. Confirma o nome e a conta; esta importação não mantém os ficheiros sincronizados com alterações futuras feitas no Dashboard. Depois, guarda a cópia no repositório do TiagoDev e passa a editar essa fonte local.</li>
+                <li><strong>Confirma o <code>wrangler.toml</code> do TiagoDev:</strong> define o nome real do Worker e <code>main = "worker.js"</code>. Preenche <code>account_id</code> com o ID da conta Cloudflare do TiagoDev, obtido no Dashboard. Confirma também que cada binding, como D1 e assets, aponta para os recursos do TiagoDev — não reutilizes IDs do Vazerk.</li>
+            </ol>
+            <pre><code>name = "<span class="placeholder">__TIAGODEV_WORKER_NAME__</span>"
+main = "worker.js"
+account_id = "<span class="placeholder">__CLOUDFLARE_ACCOUNT_ID__</span>"</code></pre>
+            <p>Mantém neste ficheiro as restantes opções e bindings que o Worker precisa, como <code>compatibility_date</code>, D1 e assets.</p>
+            <ol start="6">
+                <li><strong>Testa antes de publicar:</strong> executa <code>npx wrangler dev</code> para testar localmente e termina o servidor com <code>Ctrl+C</code>. Depois executa <code>npx wrangler deploy --dry-run</code>; este comando compila sem publicar. Corrige quaisquer erros antes de avançar.</li>
+                <li><strong>Configura os secrets no Worker/conta certos:</strong> por exemplo, executa <code>npx wrangler secret put ADMIN_UIDS</code> e introduz o valor pedido no terminal. Confirma previamente que o <code>name</code> e o <code>account_id</code> são os do TiagoDev. Este comando publica uma nova versão do Worker; se for produção, confirma o impacto antes de o executar. Nunca coloques secrets no JavaScript, no <code>wrangler.toml</code>, no Git ou numa conversa.</li>
+                <li><strong>Publica:</strong> executa <code>npx wrangler deploy</code> a partir da raiz do TiagoDev. O Wrangler usa o <code>worker.js</code> e o <code>wrangler.toml</code> locais; confirma o nome e o URL mostrados no resultado e testa esse Worker.</li>
+                <li><strong>Nas alterações seguintes:</strong> edita o ficheiro local, revê com <code>git diff</code> e volta a executar <code>npx wrangler deploy</code>. Se escolheste Workers Builds, em vez disso faz push para a branch ligada e acompanha o deploy no Dashboard.</li>
+            </ol>
+            <div class="book-danger">
+                Antes de cada deploy, confirma o <code>name</code> e o <code>account_id</code> no
+                <code>wrangler.toml</code>. Um deploy publica o código local no Worker indicado por essa configuração;
+                não copia automaticamente configurações, bindings ou secrets entre contas.
+            </div>
             <div class="book-warning">
                 <strong>Loja em funcionamento?</strong> Não mudes o domínio antes de testar a nova publicação.
                 O GitHub Pages não permite usá-lo para alojar uma loja de comércio eletrónico.
@@ -1319,8 +1350,10 @@ git diff
 
 # Criar a D1, aplicar migrations e publicar o Worker
 npx wrangler login
+npx wrangler whoami
 npx wrangler d1 create <span class="placeholder">__D1_DATABASE_NAME__</span>
 npx wrangler d1 migrations apply <span class="placeholder">__D1_DATABASE_NAME__</span> --remote
+npx wrangler deploy --dry-run
 npx wrangler deploy
 npx wrangler secret put ADMIN_UIDS
 npx wrangler secret put GITHUB_TOKEN
