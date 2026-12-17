@@ -17,6 +17,12 @@ sharedScript.insertAdjacentHTML("beforebegin", `
                     <li class="contactme" id="contactme"><a href="mailto:x2scale@gmail.com">Contact Me</a></li>
                 </ul>
             </div>
+            <div class="language-switcher">
+                <button class="language-button" id="language-button" type="button" aria-expanded="false" aria-controls="language-options">en</button>
+                <div class="language-options" id="language-options" hidden>
+                    <span class="language-option" lang="pt">pt</span>
+                </div>
+            </div>
             <button class="menu2" id="more" type="button" aria-label="Open menu" aria-controls="menu" aria-expanded="false">
                 <span aria-hidden="true">☰</span>
             </button>
@@ -53,6 +59,9 @@ document.querySelectorAll(".navbar a[href], .menu3 a[href]").forEach(link => {
 
 const menuButton = document.getElementById("more");
 const mobileMenu = document.getElementById("menu");
+const languageSwitcher = document.querySelector(".language-switcher");
+const languageButton = document.getElementById("language-button");
+const languageOptions = document.getElementById("language-options");
 const accountButtons = document.querySelectorAll(".account-button");
 const adminLinks = document.querySelectorAll(".admin-link");
 const loginOverlay = document.getElementById("login-overlay");
@@ -120,6 +129,27 @@ function setMenuOpen(open) {
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
+
+languageButton.addEventListener("click", () => {
+    const open = languageButton.getAttribute("aria-expanded") !== "true";
+    languageButton.setAttribute("aria-expanded", String(open));
+    languageOptions.hidden = !open;
+});
+
+document.addEventListener("click", event => {
+    if (!languageSwitcher.contains(event.target)) {
+        languageButton.setAttribute("aria-expanded", "false");
+        languageOptions.hidden = true;
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !languageOptions.hidden) {
+        languageButton.setAttribute("aria-expanded", "false");
+        languageOptions.hidden = true;
+        languageButton.focus();
+    }
+});
 
 menuButton.addEventListener("click", () => {
     setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
