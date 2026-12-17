@@ -347,8 +347,6 @@ export default {
       return new Response('ok', { headers: { 'content-type': 'text/plain;charset=UTF-8' } });
     }
 
-    return new Response(HTML, {
-      headers: { 'content-type': 'text/html;charset=UTF-8' }
-    });
+    return env.ASSETS.fetch(request);
   }
 };

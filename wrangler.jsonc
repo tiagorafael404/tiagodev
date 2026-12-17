@@ -1,11 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tiagodev",
+  "account_id": "2eb8c332a1afe8e5fe577eed10fbfd69",
+  "main": "worker.js",
   "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "preview_urls": true,
+  "keep_vars": true,
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/health", "/api", "/api/*"]
   }
 }

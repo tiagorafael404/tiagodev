@@ -3,11 +3,6 @@ name: Deploy Worker
 on:
   push:
     branches: [main]
-    paths:
-      - worker.js
-      - .github/workflows/deploy-worker.yml
-      - test/worker.test.mjs
-      - test/plans.test.mjs
   workflow_dispatch:
 
 permissions:
@@ -25,7 +20,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Test checkout
         run: node --test test/worker.test.mjs test/plans.test.mjs
-      - name: Deploy Worker code
+      - name: Check Cloudflare API token
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -34,11 +29,9 @@ jobs:
             echo "::error::O segredo CLOUDFLARE_API_TOKEN não está disponível neste repositório."
             exit 1
           fi
-          curl --fail-with-body --silent --show-error \
-            --request PUT \
-            --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            --form 'metadata={"main_module":"worker.js"};type=application/json' \
-            --form 'worker.js=@worker.js;type=application/javascript+module' \
-            --output "$RUNNER_TEMP/cloudflare-response.json" \
-            "https://api.cloudflare.com/client/v4/accounts/2eb8c332a1afe8e5fe577eed10fbfd69/workers/scripts/tiagodev/content"
-          node -e 'const r = require(process.argv[1]); if (!r.success) { console.error("Cloudflare rejected the deployment:", r.errors); process.exit(1); }' "$RUNNER_TEMP/cloudflare-response.json"
+      - name: Deploy Worker and static assets
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "4.175.0"
+          command: deploy

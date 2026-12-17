@@ -48,6 +48,27 @@ function event(paymentStatus = 'paid') {
   };
 }
 
+test('API routes remain in the Worker and other paths use static assets', async () => {
+  const assetPaths = [];
+  const envWithAssets = {
+    ...env,
+    ASSETS: {
+      fetch: async request => {
+        assetPaths.push(new URL(request.url).pathname);
+        return new Response('static asset');
+      }
+    }
+  };
+
+  const hello = await worker.fetch(new Request('https://worker.example/api/hello'), envWithAssets);
+  assert.equal(hello.status, 200);
+  assert.equal((await hello.json()).ok, true);
+
+  const page = await worker.fetch(new Request('https://worker.example/plans.html'), envWithAssets);
+  assert.equal(await page.text(), 'static asset');
+  assert.deepEqual(assetPaths, ['/plans.html']);
+});
+
 test('checkout de teste valida, regista e processa o webhook sem duplicados', async t => {
   const documents = new Map();
   let stripeCalls = 0;

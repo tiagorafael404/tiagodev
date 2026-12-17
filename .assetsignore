@@ -1,4 +1,5 @@
 # wrangler files
+.*
 .wrangler
 .dev.vars*
 !.dev.vars.example
@@ -11,3 +12,14 @@ node_modules
 .git
 .DS_Store
 .npmrc
+/worker.js
+/wrangler.jsonc
+/CNAME
+/TODO.md
+*.md
+*.log
+*.pid
+/test/
+/admin/README.md
+/admin/firestore.rules
+/Windows (Code) #1 - Settings Sync Activity/
