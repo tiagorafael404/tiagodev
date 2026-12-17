@@ -40,7 +40,7 @@
             color: inherit;
         }
 
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
             outline: 2px solid var(--accent-light);
             outline-offset: 4px;
         }
@@ -256,6 +256,49 @@
             font-weight: 700;
         }
 
+        .contact-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 14px;
+            margin-top: 24px;
+        }
+
+        .contact-fields .notes-field {
+            grid-column: 1 / -1;
+        }
+
+        .contact-fields input, .contact-fields select, .contact-fields textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: #1b1b22;
+            color: var(--text);
+            font: inherit;
+        }
+
+        .contact-fields .phone-field {
+            grid-column: 1 / -1;
+        }
+
+        .phone-fields {
+            display: flex;
+            gap: 10px;
+        }
+
+        .phone-fields select {
+            flex: 0 0 190px;
+        }
+
+        .phone-fields input {
+            flex: 1;
+        }
+
+        .contact-fields textarea {
+            resize: vertical;
+        }
+
         .domain-fields {
             display: flex;
             gap: 10px;
@@ -352,6 +395,14 @@
 
             .domain-fields {
                 flex-wrap: wrap;
+            }
+
+            .contact-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-fields .notes-field {
+                grid-column: auto;
             }
 
             .domain-fields input {
@@ -470,6 +521,43 @@
                 </div>
                 <p id="domain-instructions">Escreve apenas o nome, sem espaços, pontos ou a extensão.</p>
                 <p class="domain-result" id="domain-result" role="status" aria-live="polite"></p>
+                <div class="contact-fields">
+                    <div>
+                        <label for="client-name">Nome do Website</label>
+                        <input id="client-name" name="name" type="text" maxlength="120" autocomplete="name" required>
+                    </div>
+                    <div>
+                        <label for="client-email">Email</label>
+                        <input id="client-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+                    </div>
+                    <div class="phone-field">
+                        <label for="client-phone">Telefone</label>
+                        <div class="phone-fields">
+                            <select id="phone-country" name="phoneCountry" aria-label="País e indicativo telefónico" required>
+                                <option value="Portugal (+351)" selected>Portugal (+351)</option>
+                                <option value="Brasil (+55)">Brasil (+55)</option>
+                                <option value="Angola (+244)">Angola (+244)</option>
+                                <option value="Moçambique (+258)">Moçambique (+258)</option>
+                                <option value="Cabo Verde (+238)">Cabo Verde (+238)</option>
+                                <option value="Espanha (+34)">Espanha (+34)</option>
+                                <option value="França (+33)">França (+33)</option>
+                                <option value="Reino Unido (+44)">Reino Unido (+44)</option>
+                                <option value="Estados Unidos (+1)">Estados Unidos (+1)</option>
+                                <option value="Canadá (+1)">Canadá (+1)</option>
+                                <option value="Alemanha (+49)">Alemanha (+49)</option>
+                                <option value="Itália (+39)">Itália (+39)</option>
+                                <option value="Países Baixos (+31)">Países Baixos (+31)</option>
+                                <option value="Suíça (+41)">Suíça (+41)</option>
+                                <option value="Luxemburgo (+352)">Luxemburgo (+352)</option>
+                            </select>
+                            <input id="client-phone" name="phone" type="tel" maxlength="30" autocomplete="tel-national" required>
+                        </div>
+                    </div>
+                    <div class="notes-field">
+                        <label for="client-notes">Notas <span>(opcional)</span></label>
+                        <textarea id="client-notes" name="notes" rows="3" maxlength="2000"></textarea>
+                    </div>
+                </div>
                 <button class="plan-button domain-submit" type="submit">Continuar por email</button>
             </form>
         </section>

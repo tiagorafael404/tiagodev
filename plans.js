@@ -96,7 +96,13 @@ domainForm.addEventListener("submit", event => {
     event.preventDefault();
     const domain = getDomain();
     if (!domain) return;
+    const fields = new FormData(domainForm);
+    const name = fields.get("name").trim();
+    const email = fields.get("email").trim();
+    const phoneCountry = fields.get("phoneCountry");
+    const phone = fields.get("phone").trim();
+    const notes = fields.get("notes").trim();
     const subject = encodeURIComponent(`Plano ${plan}`);
-    const body = encodeURIComponent(`Olá, gostaria de saber mais sobre o plano ${plan}.\n\nDomínio pretendido: ${domain}`);
+    const body = encodeURIComponent(`Olá, gostaria de saber mais sobre o plano ${plan}.\n\nNome: ${name}\nEmail: ${email}\nPaís: ${phoneCountry}\nTelefone: ${phone}\nDomínio pretendido: ${domain}\nNotas: ${notes || "Sem notas adicionais."}`);
     window.location.href = `mailto:x2scale@gmail.com?subject=${subject}&body=${body}`;
 });
