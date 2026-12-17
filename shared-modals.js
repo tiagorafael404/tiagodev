@@ -2,8 +2,8 @@ const sharedScript = document.currentScript;
 const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
 const language = isPortuguese ? "pt" : "en";
 const otherLanguage = isPortuguese ? "en" : "pt";
-const homeUrl = new URL(`${language}/`, sharedScript.src);
-const otherHomeUrl = new URL(`${otherLanguage}/`, sharedScript.src);
+const homeUrl = new URL(isPortuguese ? "pt/" : "./", sharedScript.src);
+const otherHomeUrl = new URL(isPortuguese ? "./" : "pt/", sharedScript.src);
 if (location.hash === "#projects") otherHomeUrl.hash = location.hash;
 const text = isPortuguese ? {
     navigation: "Navegação principal",
