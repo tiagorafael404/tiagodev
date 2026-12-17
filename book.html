@@ -678,13 +678,13 @@
             <p>Mantém neste ficheiro as restantes opções e bindings que o Worker precisa, como <code>compatibility_date</code>, D1 e assets.</p>
             <ol start="6">
                 <li><strong>Testa antes de publicar:</strong> executa <code>npx wrangler dev</code> para testar localmente e termina o servidor com <code>Ctrl+C</code>. Depois executa <code>npx wrangler deploy --dry-run</code>; este comando compila sem publicar. Corrige quaisquer erros antes de avançar.</li>
-                <li><strong>Configura os secrets no Worker/conta certos:</strong> por exemplo, executa <code>npx wrangler secret put ADMIN_UIDS</code> e introduz o valor pedido no terminal. Confirma previamente que o <code>name</code> e o <code>account_id</code> são os do TiagoDev. Este comando publica uma nova versão do Worker; se for produção, confirma o impacto antes de o executar. Nunca coloques secrets no JavaScript, no <code>wrangler.toml</code>, no Git ou numa conversa.</li>
-                <li><strong>Publica:</strong> executa <code>npx wrangler deploy</code> a partir da raiz do TiagoDev. O Wrangler usa o <code>worker.js</code> e o <code>wrangler.toml</code> locais; confirma o nome e o URL mostrados no resultado e testa esse Worker.</li>
+                <li><strong>Configura os secrets no Worker/conta certos:</strong> por exemplo, executa <code>npx wrangler secret put ADMIN_UIDS</code> e introduz o valor pedido no terminal. Confirma previamente que o <code>name</code> e o <code>account_id</code> são os do TiagoDev. Este comando publica uma nova versão do Worker; se for produção, confirma o impacto antes de o executar. Nunca coloques secrets no JavaScript, no <code>wrangler.jsonc</code>, no Git ou numa conversa.</li>
+                <li><strong>Publica:</strong> executa <code>npx wrangler deploy</code> a partir da raiz do TiagoDev. O Wrangler usa o <code>worker.js</code> e o <code>wrangler.jsonc</code> locais; confirma o nome e o URL mostrados no resultado e testa esse Worker.</li>
                 <li><strong>Nas alterações seguintes:</strong> edita o ficheiro local, revê com <code>git diff</code> e volta a executar <code>npx wrangler deploy</code>. Se escolheste Workers Builds, em vez disso faz push para a branch ligada e acompanha o deploy no Dashboard.</li>
             </ol>
             <div class="book-danger">
                 Antes de cada deploy, confirma o <code>name</code> e o <code>account_id</code> no
-                <code>wrangler.toml</code>. Um deploy publica o código local no Worker indicado por essa configuração;
+                <code>wrangler.jsonc</code>. Um deploy publica o código local no Worker indicado por essa configuração;
                 não copia automaticamente configurações, bindings ou secrets entre contas.
             </div>
             <div class="book-warning">
