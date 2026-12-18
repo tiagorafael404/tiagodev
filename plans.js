@@ -1,3 +1,4 @@
+(() => {
 const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
 const text = isPortuguese ? {
     testSubmitButton: "Continuar para pagamento de teste",
@@ -243,3 +244,4 @@ domainForm.addEventListener("submit", async event => {
     const body = encodeURIComponent(text.emailBody(plan, name, email, phoneCountry, phone, domain, notes));
     window.location.href = `mailto:x2scale@gmail.com?subject=${subject}&body=${body}`;
 });
+})();

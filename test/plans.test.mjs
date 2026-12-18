@@ -19,6 +19,7 @@ function setup(search, fetchHandler, language = 'en') {
   }
   const planButton = element('plan-button');
   planButton.dataset = { plan: 'Starter' };
+  element('plan-selection').hidden = true;
   element('domain-name').value = 'example';
   element('domain-extension').value = 'com';
   const data = {
@@ -58,12 +59,15 @@ function setup(search, fetchHandler, language = 'en') {
 
 test('English checkout opens an email in English', async () => {
   const app = setup('', () => { throw new Error('Checkout should not be called'); });
+  app.planButton.dataset.plan = 'Business';
   app.planButton.listeners.click({ preventDefault() {} });
+  assert.equal(app.element('plan-selection').hidden, false);
+  assert.equal(app.element('selected-plan').textContent, 'Selected plan: Business');
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
   assert.match(app.window.location.href, /^mailto:/);
   const email = decodeURIComponent(app.window.location.href);
-  assert.match(email, /subject=Starter plan/);
-  assert.match(email, /Hello, I'd like to learn more about the Starter plan\./);
+  assert.match(email, /subject=Business plan/);
+  assert.match(email, /Hello, I'd like to learn more about the Business plan\./);
   assert.match(email, /Requested domain: example\.com/);
 });
 
