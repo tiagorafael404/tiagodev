@@ -141,3 +141,99 @@ test('checkout de teste valida, regista e processa o webhook sem duplicados', as
   assert.equal(documents.get(`websites/${sessionId}`).fields.status.stringValue, 'Concluído');
   assert.equal((await worker.fetch(request('/api/plans/test-webhook', payload, { 'stripe-signature': await sign(payload) }), env)).status, 200);
 });
+
+test('checkout live usa Elements e só regista o pagamento confirmado pelo webhook', async t => {
+  const liveEnv = {
+    ...env,
+    STRIPE_ELEMENTS_ENABLED: 'true',
+    stripe_secret_key: 'rk_live_example',
+    STRIPE_PUBLISHABLE_KEY: 'pk_live_example',
+    PLAN_LIVE_RATE_LIMITER: { limit: async () => ({ success: true }) }
+  };
+  const documents = new Map();
+  const sessionId = 'cs_live_456';
+  let stripeCalls = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options = {}) => {
+    const target = new URL(url);
+    if (target.host === 'oauth2.googleapis.com') return Response.json({ access_token: 'token' });
+    if (target.host === 'api.stripe.com') {
+      stripeCalls += 1;
+      const params = new URLSearchParams(options.body);
+      assert.equal(params.get('ui_mode'), 'elements');
+      assert.equal(params.get('line_items[0][price_data][unit_amount]'), '14900');
+      assert.match(params.get('return_url'), /\/pt\/plans\.html\?session_id=/);
+      return Response.json({
+        id: sessionId, client_secret: 'live_secret', livemode: true, ui_mode: 'elements'
+      });
+    }
+
+    assert.equal(target.host, 'firestore.googleapis.com');
+    const match = target.pathname.match(/\/documents\/(pendingPlanPayments|websites)(?:\/([^/]+))?$/);
+    assert(match);
+    const collection = match[1];
+    const id = match[2] || target.searchParams.get('documentId');
+    const key = `${collection}/${id}`;
+    if (options.method === 'POST') {
+      if (documents.has(key)) return new Response(null, { status: 409 });
+      documents.set(key, JSON.parse(options.body));
+      return Response.json(documents.get(key));
+    }
+    if (options.method === 'DELETE') {
+      if (!documents.delete(key)) return new Response(null, { status: 404 });
+      return new Response(null, { status: 200 });
+    }
+    return documents.has(key) ? Response.json(documents.get(key)) : new Response(null, { status: 404 });
+  });
+
+  assert.equal((await worker.fetch(request('/api/plans/checkout', input, {
+    origin: 'https://tiagodev.com'
+  }), { ...liveEnv, STRIPE_ELEMENTS_ENABLED: 'false' })).status, 503);
+  assert.equal((await worker.fetch(request('/api/plans/checkout', input, {
+    origin: 'https://other.example'
+  }), liveEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/plans/checkout', input, {
+    origin: 'https://tiagodev.com'
+  }), { ...liveEnv, PLAN_LIVE_RATE_LIMITER: { limit: async () => ({ success: false }) } })).status, 429);
+  assert.equal(stripeCalls, 0);
+
+  const checkout = await worker.fetch(request('/api/plans/checkout', { ...input, language: 'pt' }, {
+    origin: 'https://tiagodev.com'
+  }), liveEnv);
+  assert.equal(checkout.status, 200);
+  assert.equal((await checkout.json()).publishableKey, 'pk_live_example');
+  assert.equal(stripeCalls, 1);
+  assert(documents.has(`pendingPlanPayments/${sessionId}`));
+
+  const eventData = {
+    type: 'checkout.session.completed',
+    livemode: true,
+    created: Math.floor(Date.now() / 1000),
+    data: { object: {
+      object: 'checkout.session',
+      id: sessionId,
+      livemode: true,
+      ui_mode: 'elements',
+      metadata: { application: 'tiagodev-plans', plan: 'Starter' },
+      payment_status: 'paid',
+      amount_total: 14900,
+      currency: 'eur'
+    } }
+  };
+  const wrongAmountPayload = JSON.stringify({
+    ...eventData,
+    data: { object: { ...eventData.data.object, amount_total: 1 } }
+  });
+  const wrongAmount = await worker.fetch(request('/api/plans/webhook', wrongAmountPayload, {
+    'stripe-signature': await sign(wrongAmountPayload)
+  }), liveEnv);
+  assert.equal(wrongAmount.status, 500);
+  assert.equal(documents.has(`websites/${sessionId}`), false);
+
+  const payload = JSON.stringify(eventData);
+  const webhook = await worker.fetch(request('/api/plans/webhook', payload, {
+    'stripe-signature': await sign(payload)
+  }), liveEnv);
+  assert.equal(webhook.status, 200);
+  assert.equal(documents.get(`websites/${sessionId}`).fields.paymentMode.stringValue, 'live');
+  assert.equal(documents.has(`pendingPlanPayments/${sessionId}`), false);
+});

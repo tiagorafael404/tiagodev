@@ -366,6 +366,14 @@
             background: #d90038;
         }
 
+        .elements-checkout {
+            margin-top: 24px;
+        }
+
+        #payment-element {
+            margin: 20px 0;
+        }
+
         @media (max-width: 850px) {
             .plans-list {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -563,10 +571,15 @@
                         <textarea id="client-notes" name="notes" rows="3" maxlength="2000"></textarea>
                     </div>
                 </div>
-                <button class="plan-button domain-submit" type="submit">Continue by email</button>
+                <button class="plan-button domain-submit" type="submit">Continue to payment</button>
             </form>
             <p id="checkout-message" role="status" aria-live="polite"></p>
             <div id="checkout" hidden></div>
+            <div class="elements-checkout" id="elements-checkout" hidden>
+                <p class="payment-details" id="checkout-total"></p>
+                <div id="payment-element"></div>
+                <button class="plan-button domain-submit" id="payment-submit" type="button">Pay now</button>
+            </div>
             <button class="plan-button" id="checkout-back" type="button" hidden>Back to details</button>
         </section>
     </main>

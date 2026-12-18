@@ -2,6 +2,14 @@
 const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
 const text = isPortuguese ? {
     testSubmitButton: "Continuar para pagamento de teste",
+    continueToPayment: "Continuar para pagamento",
+    payNow: "Pagar agora",
+    paymentSubmitted: "Pagamento enviado. Estamos a confirmar o pagamento e entraremos em contacto.",
+    paymentReturnTitle: "Pagamento recebido",
+    paymentReturnMessage: "O pagamento está a ser confirmado pela Stripe. Entraremos em contacto quando o pedido estiver registado.",
+    paymentTotal: amount => `Total a pagar: ${amount}`,
+    paymentSummaryFailed: "Não foi possível carregar o resumo do pagamento.",
+    livePaymentFailed: "Não foi possível iniciar o pagamento. Tenta novamente mais tarde.",
     testPayment: "Pagamento de teste",
     testPaymentComplete: "A tentativa de pagamento terminou. A confirmação é processada pela Stripe.",
     returnToDetails: "Volta aos dados antes de escolher outro plano.",
@@ -17,12 +25,17 @@ const text = isPortuguese ? {
     preparingPayment: "A preparar o pagamento de teste...",
     paymentUnavailable: "Não foi possível iniciar o pagamento.",
     invalidTestConfig: "Configuração de teste inválida.",
-    testPaymentFailed: "Não foi possível iniciar o pagamento de teste.",
-    emailSubject: plan => `Plano ${plan}`,
-    emailBody: (plan, name, email, phoneCountry, phone, domain, notes) =>
-        `Olá, gostaria de saber mais sobre o plano ${plan}.\n\nNome: ${name}\nEmail: ${email}\nPaís: ${phoneCountry}\nTelefone: ${phone}\nDomínio pretendido: ${domain}\nNotas: ${notes || "Sem notas adicionais."}`
+    testPaymentFailed: "Não foi possível iniciar o pagamento de teste."
 } : {
     testSubmitButton: "Continue to test payment",
+    continueToPayment: "Continue to payment",
+    payNow: "Pay now",
+    paymentSubmitted: "Payment submitted. We're confirming it and will contact you.",
+    paymentReturnTitle: "Payment received",
+    paymentReturnMessage: "Stripe is confirming the payment. We'll contact you when the order is registered.",
+    paymentTotal: amount => `Total to pay: ${amount}`,
+    paymentSummaryFailed: "Could not load the payment summary.",
+    livePaymentFailed: "Could not start the payment. Please try again later.",
     testPayment: "Test payment",
     testPaymentComplete: "The payment attempt has ended. Confirmation is processed by Stripe.",
     returnToDetails: "Go back to your details before choosing another plan.",
@@ -38,10 +51,7 @@ const text = isPortuguese ? {
     preparingPayment: "Preparing test payment...",
     paymentUnavailable: "Could not start the payment.",
     invalidTestConfig: "Invalid test configuration.",
-    testPaymentFailed: "Could not start the test payment.",
-    emailSubject: plan => `${plan} plan`,
-    emailBody: (plan, name, email, phoneCountry, phone, domain, notes) =>
-        `Hello, I'd like to learn more about the ${plan} plan.\n\nName: ${name}\nEmail: ${email}\nCountry: ${phoneCountry}\nPhone: ${phone}\nRequested domain: ${domain}\nNotes: ${notes || "No additional notes."}`
+    testPaymentFailed: "Could not start the test payment."
 };
 const testCheckoutErrors = {
     "O pagamento de teste ainda não está configurado.": "Test payments are not configured yet.",
@@ -53,6 +63,16 @@ const testCheckoutErrors = {
     "Método não permitido.": "Method not allowed.",
     "Não foi possível iniciar o pagamento de teste.": text.testPaymentFailed
 };
+const liveCheckoutErrors = {
+    "O pagamento ainda não está configurado.": "Live payments are not configured yet.",
+    "Não foi possível verificar o pedido.": "Could not verify the request.",
+    "Demasiadas tentativas. Tenta novamente mais tarde.": "Too many attempts. Please try again later.",
+    "Dados inválidos ou demasiado extensos.": "Invalid or oversized form data.",
+    "Confirma os dados do formulário.": "Please check your form details.",
+    "Origem não autorizada.": "Request origin not authorized.",
+    "Método não permitido.": "Method not allowed.",
+    "Não foi possível iniciar o pagamento.": text.livePaymentFailed
+};
 const planSelection = document.getElementById("plan-selection");
 const selectedPlan = document.getElementById("selected-plan");
 const domainForm = document.getElementById("domain-form");
@@ -62,13 +82,20 @@ const domainCheck = document.getElementById("domain-check");
 const domainResult = document.getElementById("domain-result");
 const checkoutMessage = document.getElementById("checkout-message");
 const checkoutContainer = document.getElementById("checkout");
+const elementsCheckoutContainer = document.getElementById("elements-checkout");
+const checkoutTotal = document.getElementById("checkout-total");
+const paymentSubmit = document.getElementById("payment-submit");
 const checkoutBack = document.getElementById("checkout-back");
 const testCheckout = new URLSearchParams(window.location.search).get("stripe_test") === "1";
-const checkoutApi = "https://tiagodev.tiagorgc2002.workers.dev/api/plans/test-checkout";
+const testCheckoutApi = "https://tiagodev.tiagorgc2002.workers.dev/api/plans/test-checkout";
+const liveCheckoutApi = "https://tiagodev.tiagorgc2002.workers.dev/api/plans/checkout";
 let plan = "";
 let currentRequest = null;
 let requestNumber = 0;
 let checkout = null;
+let elementsCheckout = null;
+let checkoutActions = null;
+let paymentElement = null;
 let checkoutLoading = false;
 
 if (testCheckout) {
@@ -79,12 +106,16 @@ if (testCheckout) {
         selectedPlan.textContent = text.testPayment;
         checkoutMessage.textContent = text.testPaymentComplete;
     }
+} else if (new URLSearchParams(window.location.search).has("session_id")) {
+    planSelection.hidden = false;
+    selectedPlan.textContent = text.paymentReturnTitle;
+    checkoutMessage.textContent = text.paymentReturnMessage;
 }
 
 document.querySelectorAll("[data-plan]").forEach(button => {
     button.addEventListener("click", event => {
         event.preventDefault();
-        if (checkoutLoading || checkout) {
+        if (checkoutLoading || checkout || elementsCheckout) {
             checkoutMessage.textContent = text.returnToDetails;
             return;
         }
@@ -170,8 +201,16 @@ domainCheck.addEventListener("click", async () => {
 
 checkoutBack.addEventListener("click", () => {
     if (checkout) checkout.destroy();
+    if (paymentElement) paymentElement.unmount();
     checkout = null;
+    elementsCheckout = null;
+    checkoutActions = null;
+    paymentElement = null;
     checkoutContainer.hidden = true;
+    elementsCheckoutContainer.hidden = true;
+    checkoutTotal.textContent = "";
+    paymentSubmit.hidden = false;
+    paymentSubmit.disabled = false;
     checkoutBack.hidden = true;
     domainForm.hidden = false;
     checkoutMessage.textContent = "";
@@ -210,7 +249,7 @@ domainForm.addEventListener("submit", async event => {
         checkoutMessage.textContent = text.preparingPayment;
         try {
             await loadStripe();
-            const response = await fetch(checkoutApi, {
+            const response = await fetch(testCheckoutApi, {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({ plan, name, email, phoneCountry, phone, domain, notes })
@@ -240,8 +279,87 @@ domainForm.addEventListener("submit", async event => {
         }
         return;
     }
-    const subject = encodeURIComponent(text.emailSubject(plan));
-    const body = encodeURIComponent(text.emailBody(plan, name, email, phoneCountry, phone, domain, notes));
-    window.location.href = `mailto:x2scale@gmail.com?subject=${subject}&body=${body}`;
+    if (checkoutLoading || elementsCheckout) return;
+    if (!plan) {
+        checkoutMessage.textContent = text.choosePlan;
+        return;
+    }
+    checkoutLoading = true;
+    const submit = domainForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    checkoutMessage.textContent = text.preparingPayment;
+    try {
+        await loadStripe();
+        const response = await fetch(liveCheckoutApi, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ plan, name, email, phoneCountry, phone, domain, notes, language: isPortuguese ? "pt" : "en" })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            const message = isPortuguese
+                ? result.error || text.livePaymentFailed
+                : liveCheckoutErrors[result.error] || text.livePaymentFailed;
+            throw new Error(message);
+        }
+        if (!result.publishableKey?.startsWith("pk_live_") || !result.clientSecret) {
+            throw new Error(text.livePaymentFailed);
+        }
+        const stripe = window.Stripe(result.publishableKey);
+        elementsCheckout = stripe.initCheckoutElementsSdk({
+            clientSecret: Promise.resolve(result.clientSecret),
+            elementsOptions: { appearance: { theme: "night" } }
+        });
+        elementsCheckoutContainer.hidden = false;
+        paymentElement = elementsCheckout.createPaymentElement();
+        paymentElement.mount("#payment-element");
+        const loadActionsResult = await elementsCheckout.loadActions();
+        if (loadActionsResult.type !== "success") {
+            throw new Error(loadActionsResult.error?.message || text.livePaymentFailed);
+        }
+        checkoutActions = loadActionsResult.actions;
+        const session = await checkoutActions.getSession();
+        const amount = session.total?.total?.amount;
+        if (typeof amount !== "string" || !amount) throw new Error(text.paymentSummaryFailed);
+        checkoutTotal.textContent = text.paymentTotal(amount);
+        domainForm.hidden = true;
+        elementsCheckoutContainer.hidden = false;
+        checkoutBack.hidden = false;
+        checkoutMessage.textContent = "";
+        elementsCheckoutContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+        if (paymentElement) paymentElement.unmount();
+        paymentElement = null;
+        elementsCheckout = null;
+        checkoutActions = null;
+        elementsCheckoutContainer.hidden = true;
+        domainForm.hidden = false;
+        console.error("Erro ao preparar o pagamento:", error);
+        checkoutMessage.textContent = error.message || text.livePaymentFailed;
+    } finally {
+        checkoutLoading = false;
+        submit.disabled = false;
+    }
+});
+
+paymentSubmit.addEventListener("click", async () => {
+    if (!checkoutActions || checkoutLoading) return;
+    checkoutLoading = true;
+    paymentSubmit.disabled = true;
+    checkoutMessage.textContent = text.preparingPayment;
+    try {
+        const result = await checkoutActions.confirm({ redirect: "if_required" });
+        if (result?.type === "error" || result?.error) {
+            throw result.error || new Error(text.livePaymentFailed);
+        }
+        paymentSubmit.hidden = true;
+        checkoutMessage.textContent = text.paymentSubmitted;
+    } catch (error) {
+        console.error("Erro ao confirmar o pagamento:", error);
+        checkoutMessage.textContent = error.message || text.livePaymentFailed;
+    } finally {
+        checkoutLoading = false;
+        paymentSubmit.disabled = false;
+    }
 });
 })();

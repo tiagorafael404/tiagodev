@@ -20,23 +20,53 @@ function setup(search, fetchHandler, language = 'en') {
   const planButton = element('plan-button');
   planButton.dataset = { plan: 'Starter' };
   element('plan-selection').hidden = true;
+  element('elements-checkout').hidden = true;
   element('domain-name').value = 'example';
   element('domain-extension').value = 'com';
   const data = {
     name: 'Example', email: 'test@example.com', phoneCountry: 'Portugal (+351)',
     phone: '123456789', notes: ''
   };
-  const state = { mounted: false, destroyed: false };
+  const state = { mounted: false, destroyed: false, confirmed: false, confirmOptions: null };
   const window = {
     location: { search, href: '' },
     Stripe(key) {
-      assert.equal(key, 'pk_test_example');
+      if (key === 'pk_test_example') {
+        return {
+          async createEmbeddedCheckoutPage(options) {
+            assert.equal(await options.fetchClientSecret(), 'secret');
+            return {
+              mount(selector) { assert.equal(selector, '#checkout'); state.mounted = true; },
+              destroy() { state.destroyed = true; }
+            };
+          }
+        };
+      }
+      assert.equal(key, 'pk_live_example');
       return {
-        async createEmbeddedCheckoutPage(options) {
-          assert.equal(await options.fetchClientSecret(), 'secret');
+        initCheckoutElementsSdk(options) {
+          assert.equal(options.elementsOptions.appearance.theme, 'night');
           return {
-            mount(selector) { assert.equal(selector, '#checkout'); state.mounted = true; },
-            destroy() { state.destroyed = true; }
+            createPaymentElement() {
+              return {
+                mount(selector) { assert.equal(selector, '#payment-element'); state.mounted = true; },
+                unmount() { state.mounted = false; }
+              };
+            },
+            async loadActions() {
+              assert.equal(await options.clientSecret, 'live_secret');
+              return {
+                type: 'success',
+                actions: {
+                  async getSession() { return { total: { total: { amount: '€249.00' } } }; },
+                  async confirm(confirmOptions) {
+                    state.confirmOptions = confirmOptions;
+                    state.confirmed = true;
+                    return { type: 'success' };
+                  }
+                }
+              };
+            }
           };
         }
       };
@@ -57,27 +87,38 @@ function setup(search, fetchHandler, language = 'en') {
   return { element, planButton, window, state };
 }
 
-test('English checkout opens an email in English', async () => {
-  const app = setup('', () => { throw new Error('Checkout should not be called'); });
+test('English checkout opens Payment Element for the selected plan', async () => {
+  const app = setup('', async (url, options) => {
+    assert.match(url, /\/api\/plans\/checkout$/);
+    const body = JSON.parse(options.body);
+    assert.equal(body.language, 'en');
+    assert.equal(body.plan, 'Business');
+    return { ok: true, json: async () => ({ publishableKey: 'pk_live_example', clientSecret: 'live_secret' }) };
+  });
   app.planButton.dataset.plan = 'Business';
   app.planButton.listeners.click({ preventDefault() {} });
   assert.equal(app.element('plan-selection').hidden, false);
   assert.equal(app.element('selected-plan').textContent, 'Selected plan: Business');
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
-  assert.match(app.window.location.href, /^mailto:/);
-  const email = decodeURIComponent(app.window.location.href);
-  assert.match(email, /subject=Business plan/);
-  assert.match(email, /Hello, I'd like to learn more about the Business plan\./);
-  assert.match(email, /Requested domain: example\.com/);
+  assert.equal(app.state.mounted, true);
+  assert.equal(app.element('elements-checkout').hidden, false);
+  assert.equal(app.element('checkout-total').textContent, 'Total to pay: €249.00');
+  await app.element('payment-submit').listeners.click();
+  assert.equal(app.state.confirmed, true);
+  assert.equal(app.state.confirmOptions.redirect, 'if_required');
+  assert.equal(app.element('payment-submit').hidden, true);
+  assert.match(app.element('checkout-message').textContent, /Payment submitted/);
 });
 
-test('Portuguese checkout keeps its email in Portuguese', async () => {
-  const app = setup('', () => { throw new Error('Checkout should not be called'); }, 'pt-PT');
+test('Portuguese checkout sends the locale and displays localized payment details', async () => {
+  const app = setup('', async (url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.language, 'pt');
+    return { ok: true, json: async () => ({ publishableKey: 'pk_live_example', clientSecret: 'live_secret' }) };
+  }, 'pt-PT');
   app.planButton.listeners.click({ preventDefault() {} });
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
-  const email = decodeURIComponent(app.window.location.href);
-  assert.match(email, /subject=Plano Starter/);
-  assert.match(email, /Olá, gostaria de saber mais sobre o plano Starter\./);
+  assert.equal(app.element('checkout-total').textContent, 'Total a pagar: €249.00');
 });
 
 test('modo de teste monta checkout e permite regressar aos dados', async () => {
