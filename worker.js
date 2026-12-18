@@ -435,7 +435,7 @@ export default {
       try {
         return await createLiveCheckout(request, env, origin);
       } catch (error) {
-        console.error('Live checkout failed:', error);
+        console.error(`Live checkout failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
         return jsonResponse({ error: 'Não foi possível iniciar o pagamento.' }, 500, origin);
       }
     }

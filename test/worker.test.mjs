@@ -237,3 +237,22 @@ test('checkout live usa Elements e só regista o pagamento confirmado pelo webho
   assert.equal(documents.get(`websites/${sessionId}`).fields.paymentMode.stringValue, 'live');
   assert.equal(documents.has(`pendingPlanPayments/${sessionId}`), false);
 });
+
+test('checkout live regista a causa de falhas de configuração sem a expor ao cliente', async t => {
+  const liveEnv = {
+    ...env,
+    STRIPE_ELEMENTS_ENABLED: 'true',
+    stripe_secret_key: 'rk_live_example',
+    STRIPE_PUBLISHABLE_KEY: 'pk_live_example',
+    PLAN_LIVE_RATE_LIMITER: { limit: async () => ({ success: true }) }
+  };
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 401 }));
+  const log = t.mock.method(console, 'error', () => {});
+
+  const response = await worker.fetch(request('/api/plans/checkout', input, {
+    origin: 'https://tiagodev.com'
+  }), liveEnv);
+  assert.equal(response.status, 500);
+  assert.equal(log.mock.calls[0].arguments[0], 'Live checkout failed: Firebase authentication failed (401)');
+  assert.doesNotMatch(JSON.stringify(await response.json()), /Firebase/);
+});
