@@ -1,3 +1,57 @@
+const isPortuguese = document.documentElement.lang.toLowerCase().startsWith("pt");
+const text = isPortuguese ? {
+    testSubmitButton: "Continuar para pagamento de teste",
+    testPayment: "Pagamento de teste",
+    testPaymentComplete: "A tentativa de pagamento terminou. A confirmação é processada pela Stripe.",
+    returnToDetails: "Volta aos dados antes de escolher outro plano.",
+    selectedPlan: plan => `Plano selecionado: ${plan}`,
+    invalidDomain: "Escreve um nome válido: letras sem acentos, números e hífenes, sem hífen no início ou no fim.",
+    checkingDomain: domain => `A consultar ${domain}...`,
+    domainAvailable: domain => `${domain} parece disponível: não foi encontrado no registo. Confirma a disponibilidade no momento do registo.`,
+    domainRegistered: domain => `${domain} já está registado. Escolhe outro nome ou extensão.`,
+    unexpectedRegistryResponse: "Resposta inesperada do serviço de registo.",
+    domainCheckFailed: "Não foi possível verificar o domínio. Tenta novamente mais tarde.",
+    stripeLoadFailed: "Não foi possível carregar a Stripe.",
+    choosePlan: "Escolhe um plano antes de continuar.",
+    preparingPayment: "A preparar o pagamento de teste...",
+    paymentUnavailable: "Não foi possível iniciar o pagamento.",
+    invalidTestConfig: "Configuração de teste inválida.",
+    testPaymentFailed: "Não foi possível iniciar o pagamento de teste.",
+    emailSubject: plan => `Plano ${plan}`,
+    emailBody: (plan, name, email, phoneCountry, phone, domain, notes) =>
+        `Olá, gostaria de saber mais sobre o plano ${plan}.\n\nNome: ${name}\nEmail: ${email}\nPaís: ${phoneCountry}\nTelefone: ${phone}\nDomínio pretendido: ${domain}\nNotas: ${notes || "Sem notas adicionais."}`
+} : {
+    testSubmitButton: "Continue to test payment",
+    testPayment: "Test payment",
+    testPaymentComplete: "The payment attempt has ended. Confirmation is processed by Stripe.",
+    returnToDetails: "Go back to your details before choosing another plan.",
+    selectedPlan: plan => `Selected plan: ${plan}`,
+    invalidDomain: "Enter a valid name using unaccented letters, numbers, and hyphens, with no hyphen at the beginning or end.",
+    checkingDomain: domain => `Checking ${domain}...`,
+    domainAvailable: domain => `${domain} appears to be available: it was not found in the registry. Confirm availability when registering.`,
+    domainRegistered: domain => `${domain} is already registered. Choose another name or extension.`,
+    unexpectedRegistryResponse: "Unexpected response from the registry.",
+    domainCheckFailed: "Could not check the domain. Please try again later.",
+    stripeLoadFailed: "Could not load Stripe.",
+    choosePlan: "Choose a plan before continuing.",
+    preparingPayment: "Preparing test payment...",
+    paymentUnavailable: "Could not start the payment.",
+    invalidTestConfig: "Invalid test configuration.",
+    testPaymentFailed: "Could not start the test payment.",
+    emailSubject: plan => `${plan} plan`,
+    emailBody: (plan, name, email, phoneCountry, phone, domain, notes) =>
+        `Hello, I'd like to learn more about the ${plan} plan.\n\nName: ${name}\nEmail: ${email}\nCountry: ${phoneCountry}\nPhone: ${phone}\nRequested domain: ${domain}\nNotes: ${notes || "No additional notes."}`
+};
+const testCheckoutErrors = {
+    "O pagamento de teste ainda não está configurado.": "Test payments are not configured yet.",
+    "Não foi possível verificar o pedido.": "Could not verify the request.",
+    "Demasiadas tentativas. Tenta novamente mais tarde.": "Too many attempts. Please try again later.",
+    "Dados inválidos ou demasiado extensos.": "Invalid or oversized form data.",
+    "Confirma os dados do formulário.": "Please check your form details.",
+    "Origem não autorizada.": "Request origin not authorized.",
+    "Método não permitido.": "Method not allowed.",
+    "Não foi possível iniciar o pagamento de teste.": text.testPaymentFailed
+};
 const planSelection = document.getElementById("plan-selection");
 const selectedPlan = document.getElementById("selected-plan");
 const domainForm = document.getElementById("domain-form");
@@ -18,11 +72,11 @@ let checkoutLoading = false;
 
 if (testCheckout) {
     document.getElementById("checkout-test-notice").hidden = false;
-    domainForm.querySelector('[type="submit"]').textContent = "Continuar para pagamento de teste";
+    domainForm.querySelector('[type="submit"]').textContent = text.testSubmitButton;
     if (new URLSearchParams(window.location.search).has("session_id")) {
         planSelection.hidden = false;
-        selectedPlan.textContent = "Pagamento de teste";
-        checkoutMessage.textContent = "A tentativa de pagamento terminou. A confirmação é processada pela Stripe.";
+        selectedPlan.textContent = text.testPayment;
+        checkoutMessage.textContent = text.testPaymentComplete;
     }
 }
 
@@ -30,11 +84,11 @@ document.querySelectorAll("[data-plan]").forEach(button => {
     button.addEventListener("click", event => {
         event.preventDefault();
         if (checkoutLoading || checkout) {
-            checkoutMessage.textContent = "Volta aos dados antes de escolher outro plano.";
+            checkoutMessage.textContent = text.returnToDetails;
             return;
         }
         plan = button.dataset.plan;
-        selectedPlan.textContent = `Plano selecionado: ${plan}`;
+        selectedPlan.textContent = text.selectedPlan(plan);
         planSelection.hidden = false;
         planSelection.scrollIntoView({ behavior: "smooth", block: "start" });
         selectedPlan.focus({ preventScroll: true });
@@ -58,7 +112,7 @@ domainExtension.addEventListener("change", resetDomainResult);
 function getDomain() {
     const name = domainName.value.trim().toLowerCase();
     if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(name)) {
-        domainResult.textContent = "Escreve um nome válido: letras sem acentos, números e hífenes, sem hífen no início ou no fim.";
+        domainResult.textContent = text.invalidDomain;
         domainResult.classList.add("error");
         domainName.focus();
         return null;
@@ -76,7 +130,7 @@ domainCheck.addEventListener("click", async () => {
     currentRequest = controller;
     const timeout = setTimeout(() => controller.abort(), 10000);
     domainCheck.disabled = true;
-    domainResult.textContent = `A consultar ${domain}...`;
+    domainResult.textContent = text.checkingDomain(domain);
 
     try {
         const response = await fetch(`https://rdap.verisign.com/${domainExtension.value}/v1/domain/${encodeURIComponent(domain)}`, {
@@ -86,15 +140,15 @@ domainCheck.addEventListener("click", async () => {
         if (requestId !== requestNumber) return;
 
         if (response.status === 404) {
-            domainResult.textContent = `${domain} parece disponível: não foi encontrado no registo. Confirma a disponibilidade no momento do registo.`;
+            domainResult.textContent = text.domainAvailable(domain);
             domainResult.classList.add("available");
         } else if (response.ok) {
             const data = await response.json();
             if (requestId !== requestNumber) return;
             if (data.objectClassName !== "domain" || typeof data.ldhName !== "string" || data.ldhName.toLowerCase() !== domain) {
-                throw new Error("Resposta inesperada do serviço de registo.");
+                throw new Error(text.unexpectedRegistryResponse);
             }
-            domainResult.textContent = `${domain} já está registado. Escolhe outro nome ou extensão.`;
+            domainResult.textContent = text.domainRegistered(domain);
             domainResult.classList.add("error");
         } else {
             throw new Error(`Resposta inesperada do serviço de registo (${response.status}).`);
@@ -102,7 +156,7 @@ domainCheck.addEventListener("click", async () => {
     } catch (error) {
         if (requestId !== requestNumber) return;
         console.error("Erro ao consultar o domínio:", error);
-        domainResult.textContent = "Não foi possível verificar o domínio. Tenta novamente mais tarde.";
+        domainResult.textContent = text.domainCheckFailed;
         domainResult.classList.add("error");
     } finally {
         clearTimeout(timeout);
@@ -128,7 +182,7 @@ function loadStripe() {
         const script = document.createElement("script");
         script.src = "https://js.stripe.com/endive/stripe.js";
         script.onload = resolve;
-        script.onerror = () => reject(new Error("Não foi possível carregar a Stripe."));
+        script.onerror = () => reject(new Error(text.stripeLoadFailed));
         document.head.append(script);
     });
 }
@@ -146,13 +200,13 @@ domainForm.addEventListener("submit", async event => {
     if (testCheckout) {
         if (checkoutLoading || checkout) return;
         if (!plan) {
-            checkoutMessage.textContent = "Escolhe um plano antes de continuar.";
+            checkoutMessage.textContent = text.choosePlan;
             return;
         }
         checkoutLoading = true;
         const submit = domainForm.querySelector('[type="submit"]');
         submit.disabled = true;
-        checkoutMessage.textContent = "A preparar o pagamento de teste...";
+        checkoutMessage.textContent = text.preparingPayment;
         try {
             await loadStripe();
             const response = await fetch(checkoutApi, {
@@ -161,9 +215,9 @@ domainForm.addEventListener("submit", async event => {
                 body: JSON.stringify({ plan, name, email, phoneCountry, phone, domain, notes })
             });
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || "Não foi possível iniciar o pagamento.");
+            if (!response.ok) throw new Error(isPortuguese ? result.error || text.paymentUnavailable : testCheckoutErrors[result.error] || text.testPaymentFailed);
             if (!result.publishableKey?.startsWith("pk_test_") || !result.clientSecret) {
-                throw new Error("Configuração de teste inválida.");
+                throw new Error(text.invalidTestConfig);
             }
             const stripe = window.Stripe(result.publishableKey);
             checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(result.clientSecret) });
@@ -178,14 +232,14 @@ domainForm.addEventListener("submit", async event => {
             checkout = null;
             checkoutContainer.hidden = true;
             console.error("Erro no pagamento de teste:", error);
-            checkoutMessage.textContent = error.message || "Não foi possível iniciar o pagamento de teste.";
+            checkoutMessage.textContent = error.message || text.testPaymentFailed;
         } finally {
             checkoutLoading = false;
             submit.disabled = false;
         }
         return;
     }
-    const subject = encodeURIComponent(`Plano ${plan}`);
-    const body = encodeURIComponent(`Olá, gostaria de saber mais sobre o plano ${plan}.\n\nNome: ${name}\nEmail: ${email}\nPaís: ${phoneCountry}\nTelefone: ${phone}\nDomínio pretendido: ${domain}\nNotas: ${notes || "Sem notas adicionais."}`);
+    const subject = encodeURIComponent(text.emailSubject(plan));
+    const body = encodeURIComponent(text.emailBody(plan, name, email, phoneCountry, phone, domain, notes));
     window.location.href = `mailto:x2scale@gmail.com?subject=${subject}&body=${body}`;
 });

@@ -4,7 +4,18 @@ const language = isPortuguese ? "pt" : "en";
 const otherLanguage = isPortuguese ? "en" : "pt";
 const homeUrl = new URL(isPortuguese ? "pt/" : "./", sharedScript.src);
 const otherHomeUrl = new URL(isPortuguese ? "./" : "pt/", sharedScript.src);
-if (location.hash === "#projects") otherHomeUrl.hash = location.hash;
+const englishPlansUrl = new URL("plans.html", sharedScript.src);
+const portuguesePlansUrl = new URL("pt/plans.html", sharedScript.src);
+const isPlansPage = location.pathname === englishPlansUrl.pathname || location.pathname === portuguesePlansUrl.pathname;
+const otherLanguageUrl = isPlansPage
+    ? (isPortuguese ? englishPlansUrl : portuguesePlansUrl)
+    : otherHomeUrl;
+if (isPlansPage) {
+    otherLanguageUrl.search = location.search;
+    otherLanguageUrl.hash = location.hash;
+} else if (location.hash === "#projects") {
+    otherLanguageUrl.hash = location.hash;
+}
 const text = isPortuguese ? {
     navigation: "Navegação principal",
     home: "Início",
@@ -54,14 +65,14 @@ sharedScript.insertAdjacentHTML("beforebegin", `
                     <li class="admin-link" hidden><a href="admin/">Admin</a></li>
                     <li><button class="account-button" type="button" disabled>Login</button></li>
                     <li><a href="index.html#projects">${text.projects}</a></li>
-                    <li><a href="plans.html">${text.plans}</a></li>
+                    <li><a href="${isPortuguese ? "pt/plans.html" : "plans.html"}">${text.plans}</a></li>
                     <li class="contactme" id="contactme"><a href="mailto:x2scale@gmail.com">${text.contact}</a></li>
                 </ul>
             </div>
             <div class="language-switcher">
                 <button class="language-button" id="language-button" type="button" aria-label="${isPortuguese ? "Idioma" : "Language"}" aria-expanded="false" aria-controls="language-options">${language}</button>
                 <div class="language-options" id="language-options" hidden>
-                    <a class="language-option" href="${otherHomeUrl.href}" lang="${otherLanguage}">${otherLanguage}</a>
+                    <a class="language-option" href="${otherLanguageUrl.href}" lang="${otherLanguage}">${otherLanguage}</a>
                 </div>
             </div>
             <button class="menu2" id="more" type="button" aria-label="${text.openMenu}" aria-controls="menu" aria-expanded="false">
@@ -74,7 +85,7 @@ sharedScript.insertAdjacentHTML("beforebegin", `
             <li class="admin-link" hidden><a href="admin/" class="menubutton">Admin</a></li>
             <li><button class="account-button" type="button" disabled>Login</button></li>
             <li><a href="index.html#projects" class="menubutton">${text.projects}</a></li>
-            <li><a href="plans.html" class="menubutton">${text.plans}</a></li>
+            <li><a href="${isPortuguese ? "pt/plans.html" : "plans.html"}" class="menubutton">${text.plans}</a></li>
             <li class="contactme" id="contactme-phone"><a href="mailto:x2scale@gmail.com" class="menubutton">${text.contact}</a></li>
         </ul>
     </div>
@@ -97,7 +108,7 @@ document.querySelectorAll(".navbar a[href], .menu3 a[href]").forEach(link => {
         const destination = new URL(homeUrl);
         destination.hash = new URL(href, sharedScript.src).hash;
         link.href = destination.href;
-    } else if (href.startsWith("plans.html") || href === "admin/") {
+    } else if (href.startsWith("plans.html") || href.startsWith("pt/plans.html") || href === "admin/") {
         link.href = new URL(href, sharedScript.src).href;
     }
 });

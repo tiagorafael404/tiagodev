@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../plans.js', import.meta.url), 'utf8');
 
-function setup(search, fetchHandler) {
+function setup(search, fetchHandler, language = 'en') {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
@@ -42,6 +42,7 @@ function setup(search, fetchHandler) {
     }
   };
   const document = {
+    documentElement: { lang: language },
     getElementById: element,
     querySelectorAll: () => [planButton]
   };
@@ -55,11 +56,24 @@ function setup(search, fetchHandler) {
   return { element, planButton, window, state };
 }
 
-test('fluxo normal continua a abrir email', async () => {
+test('English checkout opens an email in English', async () => {
   const app = setup('', () => { throw new Error('Checkout should not be called'); });
   app.planButton.listeners.click({ preventDefault() {} });
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
   assert.match(app.window.location.href, /^mailto:/);
+  const email = decodeURIComponent(app.window.location.href);
+  assert.match(email, /subject=Starter plan/);
+  assert.match(email, /Hello, I'd like to learn more about the Starter plan\./);
+  assert.match(email, /Requested domain: example\.com/);
+});
+
+test('Portuguese checkout keeps its email in Portuguese', async () => {
+  const app = setup('', () => { throw new Error('Checkout should not be called'); }, 'pt-PT');
+  app.planButton.listeners.click({ preventDefault() {} });
+  await app.element('domain-form').listeners.submit({ preventDefault() {} });
+  const email = decodeURIComponent(app.window.location.href);
+  assert.match(email, /subject=Plano Starter/);
+  assert.match(email, /Olá, gostaria de saber mais sobre o plano Starter\./);
 });
 
 test('modo de teste monta checkout e permite regressar aos dados', async () => {
