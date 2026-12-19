@@ -1,4 +1,4 @@
-const PLAN_PRICES = { Starter: 14900, Business: 24900, Premium: 39900 };
+const PLAN_PRICES = { Starter: 100, Business: 24900, Premium: 39900 };
 const SITE_ORIGINS = new Set([
   'https://tiagodev.com', 'https://www.tiagodev.com',
   'http://localhost:5500', 'http://localhost:5502', 'http://localhost:18371',

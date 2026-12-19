@@ -43,7 +43,7 @@ function event(paymentStatus = 'paid') {
     type: 'checkout.session.completed', livemode: false, created: Math.floor(Date.now() / 1000),
     data: { object: {
       object: 'checkout.session', id: sessionId, livemode: false, metadata: { application: 'tiagodev-plans' },
-      payment_status: paymentStatus, amount_total: 14900, currency: 'eur'
+      payment_status: paymentStatus, amount_total: 100, currency: 'eur'
     } }
   };
 }
@@ -79,7 +79,7 @@ test('checkout de teste valida, regista e processa o webhook sem duplicados', as
     if (target.host === 'api.stripe.com') {
       stripeCalls += 1;
       const params = new URLSearchParams(options.body);
-      assert.equal(params.get('line_items[0][price_data][unit_amount]'), '14900');
+      assert.equal(params.get('line_items[0][price_data][unit_amount]'), '100');
       assert.equal(params.get('ui_mode'), 'embedded_page');
       return Response.json({ id: sessionId, client_secret: 'secret', livemode: false });
     }
@@ -116,7 +116,7 @@ test('checkout de teste valida, regista e processa o webhook sem duplicados', as
   assert.equal(checkout.status, 200);
   assert.equal((await checkout.json()).publishableKey, 'pk_test_example');
   assert(documents.has(`pendingPlanPayments/${sessionId}`));
-  assert.equal(documents.get(`pendingPlanPayments/${sessionId}`).fields.amount.stringValue, '14900');
+  assert.equal(documents.get(`pendingPlanPayments/${sessionId}`).fields.amount.stringValue, '100');
 
   const payload = JSON.stringify(event());
   assert.equal((await worker.fetch(request('/api/plans/test-webhook', payload, { 'stripe-signature': 't=1,v1=00' }), env)).status, 400);
@@ -160,7 +160,7 @@ test('checkout live usa Elements e só regista o pagamento confirmado pelo webho
       stripeCalls += 1;
       const params = new URLSearchParams(options.body);
       assert.equal(params.get('ui_mode'), 'elements');
-      assert.equal(params.get('line_items[0][price_data][unit_amount]'), '14900');
+      assert.equal(params.get('line_items[0][price_data][unit_amount]'), '100');
       assert.match(params.get('return_url'), /\/pt\/plans\.html\?session_id=/);
       return Response.json({
         id: sessionId, client_secret: 'live_secret', livemode: true, ui_mode: 'elements'
@@ -215,7 +215,7 @@ test('checkout live usa Elements e só regista o pagamento confirmado pelo webho
       ui_mode: 'elements',
       metadata: { application: 'tiagodev-plans', plan: 'Starter' },
       payment_status: 'paid',
-      amount_total: 14900,
+      amount_total: 100,
       currency: 'eur'
     } }
   };
