@@ -13,13 +13,19 @@ function setup(search, fetchHandler, language = 'en') {
       classList: { add() {}, remove() {} },
       addEventListener(name, callback) { this.listeners[name] = callback; },
       focus() {}, scrollIntoView() {},
-      querySelector() { return element('submit'); }
+      querySelector() { return element('submit'); },
+      querySelectorAll() { return []; }
     });
     return elements.get(id);
   }
   const planButton = element('plan-button');
   planButton.dataset = { plan: 'Starter' };
   element('plan-selection').hidden = true;
+  const formControls = [
+    'domain-name', 'domain-extension', 'domain-check', 'client-name',
+    'client-email', 'phone-country', 'client-phone', 'client-notes', 'submit'
+  ].map(element);
+  element('domain-form').querySelectorAll = () => formControls;
   element('elements-checkout').hidden = true;
   element('domain-name').value = 'example';
   element('domain-extension').value = 'com';
@@ -102,12 +108,15 @@ test('English checkout opens Payment Element for the selected plan', async () =>
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
   assert.equal(app.state.mounted, true);
   assert.equal(app.element('elements-checkout').hidden, false);
+  assert.equal(app.element('domain-form').hidden, false);
+  assert.equal(app.element('client-phone').disabled, true);
   assert.equal(app.element('checkout-total').textContent, 'Total to pay: €249.00');
   await app.element('payment-submit').listeners.click();
   assert.equal(app.state.confirmed, true);
   assert.equal(app.state.confirmOptions.redirect, 'if_required');
   assert.equal(app.element('payment-submit').hidden, true);
-  assert.match(app.element('checkout-message').textContent, /Payment submitted/);
+  assert.match(app.element('checkout-message').textContent, /Payment request sent/);
+  assert.match(app.element('checkout-message').textContent, /MB WAY/);
 });
 
 test('Portuguese checkout sends the locale and displays localized payment details', async () => {
@@ -130,8 +139,10 @@ test('modo de teste monta checkout e permite regressar aos dados', async () => {
   app.planButton.listeners.click({ preventDefault() {} });
   await app.element('domain-form').listeners.submit({ preventDefault() {} });
   assert.equal(app.state.mounted, true);
-  assert.equal(app.element('domain-form').hidden, true);
+  assert.equal(app.element('domain-form').hidden, false);
+  assert.equal(app.element('client-phone').disabled, true);
   app.element('checkout-back').listeners.click();
   assert.equal(app.state.destroyed, true);
   assert.equal(app.element('domain-form').hidden, false);
+  assert.equal(app.element('client-phone').disabled, false);
 });

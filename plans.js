@@ -4,7 +4,8 @@ const text = isPortuguese ? {
     testSubmitButton: "Continuar para pagamento de teste",
     continueToPayment: "Continuar para pagamento",
     payNow: "Pagar agora",
-    paymentSubmitted: "Pagamento enviado. Estamos a confirmar o pagamento e entraremos em contacto.",
+    paymentSubmitted: "Pedido de pagamento enviado. Se escolheste MB WAY, aprova-o na aplicação. Registaremos o pedido quando a Stripe confirmar o pagamento.",
+    confirmingPayment: "A enviar o pedido de pagamento... Se escolheste MB WAY, verifica a aplicação.",
     paymentReturnTitle: "Pagamento recebido",
     paymentReturnMessage: "O pagamento está a ser confirmado pela Stripe. Entraremos em contacto quando o pedido estiver registado.",
     paymentTotal: amount => `Total a pagar: ${amount}`,
@@ -30,7 +31,8 @@ const text = isPortuguese ? {
     testSubmitButton: "Continue to test payment",
     continueToPayment: "Continue to payment",
     payNow: "Pay now",
-    paymentSubmitted: "Payment submitted. We're confirming it and will contact you.",
+    paymentSubmitted: "Payment request sent. If you chose MB WAY, approve it in the app. We'll register your order once Stripe confirms the payment.",
+    confirmingPayment: "Sending payment request... If you chose MB WAY, check the app.",
     paymentReturnTitle: "Payment received",
     paymentReturnMessage: "Stripe is confirming the payment. We'll contact you when the order is registered.",
     paymentTotal: amount => `Total to pay: ${amount}`,
@@ -97,6 +99,12 @@ let elementsCheckout = null;
 let checkoutActions = null;
 let paymentElement = null;
 let checkoutLoading = false;
+
+function lockDomainForm(locked) {
+    domainForm.querySelectorAll("input, select, textarea, button").forEach(control => {
+        control.disabled = locked;
+    });
+}
 
 if (testCheckout) {
     document.getElementById("checkout-test-notice").hidden = false;
@@ -212,7 +220,7 @@ checkoutBack.addEventListener("click", () => {
     paymentSubmit.hidden = false;
     paymentSubmit.disabled = false;
     checkoutBack.hidden = true;
-    domainForm.hidden = false;
+    lockDomainForm(false);
     checkoutMessage.textContent = "";
 });
 
@@ -244,8 +252,7 @@ domainForm.addEventListener("submit", async event => {
             return;
         }
         checkoutLoading = true;
-        const submit = domainForm.querySelector('[type="submit"]');
-        submit.disabled = true;
+        lockDomainForm(true);
         checkoutMessage.textContent = text.preparingPayment;
         try {
             await loadStripe();
@@ -263,7 +270,6 @@ domainForm.addEventListener("submit", async event => {
             checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(result.clientSecret) });
             checkoutContainer.hidden = false;
             checkout.mount("#checkout");
-            domainForm.hidden = true;
             checkoutBack.hidden = false;
             checkoutMessage.textContent = "";
             checkoutContainer.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -275,7 +281,7 @@ domainForm.addEventListener("submit", async event => {
             checkoutMessage.textContent = error.message || text.testPaymentFailed;
         } finally {
             checkoutLoading = false;
-            submit.disabled = false;
+            if (!checkout) lockDomainForm(false);
         }
         return;
     }
@@ -285,8 +291,7 @@ domainForm.addEventListener("submit", async event => {
         return;
     }
     checkoutLoading = true;
-    const submit = domainForm.querySelector('[type="submit"]');
-    submit.disabled = true;
+    lockDomainForm(true);
     checkoutMessage.textContent = text.preparingPayment;
     try {
         await loadStripe();
@@ -322,7 +327,6 @@ domainForm.addEventListener("submit", async event => {
         const amount = session.total?.total?.amount;
         if (typeof amount !== "string" || !amount) throw new Error(text.paymentSummaryFailed);
         checkoutTotal.textContent = text.paymentTotal(amount);
-        domainForm.hidden = true;
         elementsCheckoutContainer.hidden = false;
         checkoutBack.hidden = false;
         checkoutMessage.textContent = "";
@@ -333,12 +337,12 @@ domainForm.addEventListener("submit", async event => {
         elementsCheckout = null;
         checkoutActions = null;
         elementsCheckoutContainer.hidden = true;
-        domainForm.hidden = false;
+        lockDomainForm(false);
         console.error("Erro ao preparar o pagamento:", error);
         checkoutMessage.textContent = error.message || text.livePaymentFailed;
     } finally {
         checkoutLoading = false;
-        submit.disabled = false;
+        if (!elementsCheckout) lockDomainForm(false);
     }
 });
 
@@ -346,7 +350,7 @@ paymentSubmit.addEventListener("click", async () => {
     if (!checkoutActions || checkoutLoading) return;
     checkoutLoading = true;
     paymentSubmit.disabled = true;
-    checkoutMessage.textContent = text.preparingPayment;
+    checkoutMessage.textContent = text.confirmingPayment;
     try {
         const result = await checkoutActions.confirm({ redirect: "if_required" });
         if (result?.type === "error" || result?.error) {
