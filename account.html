@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Account | Tiago Rafael</title>
+    <link rel="icon" href="logo.ico" type="image/x-icon">
+    <link rel="stylesheet" href="account.css">
+    <link rel="stylesheet" href="shared-modals.css">
+</head>
+<body>
+    <script src="shared-modals.js"></script>
+    <main class="account-page">
+        <h1>Account</h1>
+        <p id="account-status" role="status">Checking your session...</p>
+        <dl id="account-details" hidden>
+            <dt>Name</dt>
+            <dd id="account-name"></dd>
+            <dt>Email</dt>
+            <dd id="account-email"></dd>
+            <dt>Phone number</dt>
+            <dd>
+                <p id="account-phone">Loading...</p>
+                <p class="phone-note">This number is not verified and is used only as contact information.</p>
+                <button class="phone-button" id="phone-edit" type="button" disabled>Edit</button>
+                <button class="phone-button" id="phone-retry" type="button" hidden>Retry</button>
+                <form id="phone-form" hidden>
+                    <label for="phone-input">Phone number, including country code</label>
+                    <input id="phone-input" type="tel" autocomplete="tel" maxlength="30" placeholder="+351 912 345 678" required>
+                    <div class="phone-actions">
+                        <button class="phone-button" id="phone-save" type="submit">Save</button>
+                        <button class="phone-button" id="phone-cancel" type="button">Cancel</button>
+                    </div>
+                </form>
+                <p class="phone-message" id="phone-message" role="status" aria-live="polite"></p>
+            </dd>
+        </dl>
+    </main>
+    <script src="account.js"></script>
+</body>
+</html>

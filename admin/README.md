@@ -36,6 +36,17 @@ Não guardes palavras-passe, chaves Stripe ou outros segredos nas notas.
 O painel permite criar, consultar e editar websites; a remoção ainda não está
 disponível.
 
+### Telefone da conta
+
+O perfil guarda o número de contacto em `accountProfiles/{uid}`. Não é um
+número verificado e não deve ser usado para autenticação. Para ativar a
+funcionalidade, acrescenta a regra `accountProfiles` de `firestore.rules` às
+regras atualmente publicadas, preservando as restantes regras e o UID real do
+administrador; publica-as na consola Firebase. No simulador, confirma que cada
+utilizador só pode ler e alterar o seu próprio documento e que outros
+utilizadores e visitantes sem sessão são bloqueados, incluindo ao listar
+documentos. Testa também a criação e alteração do número no perfil.
+
 ## Checkout Stripe em teste
 
 O fluxo normal de `plans.html` continua a abrir o email. O checkout embebido

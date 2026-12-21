@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Conta | Tiago Rafael</title>
+    <link rel="icon" href="../logo.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../account.css">
+    <link rel="stylesheet" href="../shared-modals.css">
+</head>
+<body>
+    <script src="../shared-modals.js"></script>
+    <main class="account-page">
+        <h1>Conta</h1>
+        <p id="account-status" role="status">A verificar a sessão...</p>
+        <dl id="account-details" hidden>
+            <dt>Nome</dt>
+            <dd id="account-name"></dd>
+            <dt>Email</dt>
+            <dd id="account-email"></dd>
+            <dt>Número de telefone</dt>
+            <dd>
+                <p id="account-phone">A carregar...</p>
+                <p class="phone-note">Este número não é verificado e serve apenas como contacto.</p>
+                <button class="phone-button" id="phone-edit" type="button" disabled>Editar</button>
+                <button class="phone-button" id="phone-retry" type="button" hidden>Tentar novamente</button>
+                <form id="phone-form" hidden>
+                    <label for="phone-input">Número de telefone, incluindo indicativo</label>
+                    <input id="phone-input" type="tel" autocomplete="tel" maxlength="30" placeholder="+351 912 345 678" required>
+                    <div class="phone-actions">
+                        <button class="phone-button" id="phone-save" type="submit">Guardar</button>
+                        <button class="phone-button" id="phone-cancel" type="button">Cancelar</button>
+                    </div>
+                </form>
+                <p class="phone-message" id="phone-message" role="status" aria-live="polite"></p>
+            </dd>
+        </dl>
+    </main>
+    <script src="../account.js"></script>
+</body>
+</html>

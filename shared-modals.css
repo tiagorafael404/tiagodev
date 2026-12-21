@@ -101,7 +101,7 @@ html {
     white-space: nowrap;
 }
 
-.navbar .menu ul, .menu3 ul {
+.navbar .menu > ul, .menu3 > ul {
     padding: 0;
 }
 
@@ -127,6 +127,50 @@ html {
 
 .account-button:disabled {
     cursor: wait;
+}
+
+.account-item {
+    position: relative;
+}
+
+.account-modal {
+    position: absolute;
+    z-index: 1002;
+    top: 100%;
+    left: 50%;
+    width: 180px;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: #14141a;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%);
+}
+
+.account-modal[hidden] {
+    display: none;
+}
+
+.account-modal ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.account-modal button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.account-modal button:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .navbar a:focus-visible, .navbar button:focus-visible, .menu3 a:focus-visible,
@@ -285,13 +329,13 @@ html {
         margin: auto 0 auto auto;
     }
 
-    .navbar .menu ul {
+    .navbar .menu > ul {
         display: flex;
         height: 100%;
         margin: 0;
     }
 
-    .navbar .menu li {
+    .navbar .menu > ul > li {
         width: 130px;
         height: 70%;
         margin: auto;
@@ -299,7 +343,7 @@ html {
         list-style: none;
     }
 
-    .navbar .menu li:hover {
+    .navbar .menu > ul > li:hover {
         background-color: rgba(16, 16, 16, 0.5);
     }
 
@@ -369,12 +413,12 @@ html {
         display: block;
     }
 
-    .menu3 ul {
+    .menu3 > ul {
         width: 70%;
         margin: 30px auto 0;
     }
 
-    .menu3 li {
+    .menu3 > ul > li {
         height: 40px;
         margin: 0 auto 20px;
         border-bottom: 2px solid #fff;

@@ -6,11 +6,13 @@ const homeUrl = new URL(isPortuguese ? "pt/" : "./", sharedScript.src);
 const otherHomeUrl = new URL(isPortuguese ? "./" : "pt/", sharedScript.src);
 const englishPlansUrl = new URL("plans.html", sharedScript.src);
 const portuguesePlansUrl = new URL("pt/plans.html", sharedScript.src);
+const englishAccountUrl = new URL("account.html", sharedScript.src);
+const portugueseAccountUrl = new URL("pt/account.html", sharedScript.src);
 const isPlansPage = location.pathname === englishPlansUrl.pathname || location.pathname === portuguesePlansUrl.pathname;
-const otherLanguageUrl = isPlansPage
-    ? (isPortuguese ? englishPlansUrl : portuguesePlansUrl)
-    : otherHomeUrl;
-if (isPlansPage) {
+const isAccountPage = location.pathname === englishAccountUrl.pathname || location.pathname === portugueseAccountUrl.pathname;
+const otherLanguageUrl = isPlansPage ? (isPortuguese ? englishPlansUrl : portuguesePlansUrl)
+    : isAccountPage ? (isPortuguese ? englishAccountUrl : portugueseAccountUrl) : otherHomeUrl;
+if (isPlansPage || isAccountPage) {
     otherLanguageUrl.search = location.search;
     otherLanguageUrl.hash = location.hash;
 } else if (location.hash === "#projects") {
@@ -24,6 +26,10 @@ const text = isPortuguese ? {
     contact: "Contacto",
     openMenu: "Abrir menu",
     closeMenu: "Fechar menu",
+    account: "Conta",
+    profile: "Perfil",
+    profileMissing: "Não disponível",
+    signedOut: "Inicia sessão para veres os dados da tua conta.",
     login: "Iniciar sessão",
     logout: "Terminar sessão",
     loginDescription: "Usa a tua conta Google para iniciar sessão.",
@@ -41,6 +47,10 @@ const text = isPortuguese ? {
     contact: "Contact Me",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    account: "Account",
+    profile: "Profile",
+    profileMissing: "Not available",
+    signedOut: "Sign in to see your account details.",
     login: "Sign in",
     logout: "Sign out",
     loginDescription: "Use your Google account to sign in.",
@@ -63,7 +73,15 @@ sharedScript.insertAdjacentHTML("beforebegin", `
             <div class="menu">
                 <ul>
                     <li class="admin-link" hidden><a href="admin/">Admin</a></li>
-                    <li><button class="account-button" type="button" disabled>Login</button></li>
+                    <li class="account-item">
+                        <button class="account-button" type="button" aria-expanded="false" aria-controls="account-modal-desktop" disabled>Login</button>
+                        <div class="account-modal" id="account-modal-desktop" hidden>
+                            <ul>
+                                <li><button class="account-profile" type="button">${text.profile}</button></li>
+                                <li><button class="account-logout" type="button">${text.logout}</button></li>
+                            </ul>
+                        </div>
+                    </li>
                     <li><a href="index.html#projects">${text.projects}</a></li>
                     <li><a href="${isPortuguese ? "pt/plans.html" : "plans.html"}">${text.plans}</a></li>
                     <li class="contactme" id="contactme"><a href="mailto:x2scale@gmail.com">${text.contact}</a></li>
@@ -83,7 +101,15 @@ sharedScript.insertAdjacentHTML("beforebegin", `
     <div class="menu3" id="menu" hidden>
         <ul>
             <li class="admin-link" hidden><a href="admin/" class="menubutton">Admin</a></li>
-            <li><button class="account-button" type="button" disabled>Login</button></li>
+            <li class="account-item">
+                <button class="account-button" type="button" aria-expanded="false" aria-controls="account-modal-mobile" disabled>Login</button>
+                <div class="account-modal" id="account-modal-mobile" hidden>
+                    <ul>
+                        <li><button class="account-profile" type="button">${text.profile}</button></li>
+                        <li><button class="account-logout" type="button">${text.logout}</button></li>
+                    </ul>
+                </div>
+            </li>
             <li><a href="index.html#projects" class="menubutton">${text.projects}</a></li>
             <li><a href="${isPortuguese ? "pt/plans.html" : "plans.html"}" class="menubutton">${text.plans}</a></li>
             <li class="contactme" id="contactme-phone"><a href="mailto:x2scale@gmail.com" class="menubutton">${text.contact}</a></li>
@@ -133,6 +159,7 @@ let googleProvider = null;
 let signInWithGoogle = null;
 let signOutAccount = null;
 let accountError = "";
+let accountReady = false;
 let navbarSession = null;
 let savedNavbar = null;
 
@@ -176,11 +203,36 @@ function showAdminLinks(show, verified = false) {
 }
 
 if (savedNavbar && savedNavbar.loggedIn) {
-    accountButtons.forEach(button => { button.textContent = "Logout"; });
+    accountButtons.forEach(button => { button.textContent = text.account; });
     showAdminLinks(savedNavbar.admin);
 }
 
+function closeAccountMenus() {
+    accountButtons.forEach(button => {
+        button.setAttribute("aria-expanded", "false");
+        document.getElementById(button.getAttribute("aria-controls")).hidden = true;
+    });
+}
+
+function renderAccountPage() {
+    const status = document.getElementById("account-status");
+    const details = document.getElementById("account-details");
+    if (!status || !details || !accountReady) return;
+    status.textContent = accountError || (currentUser ? "" : text.signedOut);
+    details.hidden = !currentUser;
+    if (currentUser) {
+        document.getElementById("account-name").textContent = currentUser.displayName || text.profileMissing;
+        document.getElementById("account-email").textContent = currentUser.email || text.profileMissing;
+    }
+    document.dispatchEvent(new CustomEvent("account-session-change", {
+        detail: { user: currentUser, auth: accountAuth }
+    }));
+}
+
+document.addEventListener("DOMContentLoaded", renderAccountPage);
+
 function setMenuOpen(open) {
+    if (!open) closeAccountMenus();
     mobileMenu.hidden = !open;
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? text.closeMenu : text.openMenu);
@@ -197,9 +249,17 @@ document.addEventListener("click", event => {
         languageButton.setAttribute("aria-expanded", "false");
         languageOptions.hidden = true;
     }
+    if (!event.target.closest(".account-item")) closeAccountMenus();
 });
 
 document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        const openButton = [...accountButtons].find(button => button.getAttribute("aria-expanded") === "true");
+        if (openButton) {
+            closeAccountMenus();
+            openButton.focus();
+        }
+    }
     if (event.key === "Escape" && !languageOptions.hidden) {
         languageButton.setAttribute("aria-expanded", "false");
         languageOptions.hidden = true;
@@ -287,14 +347,32 @@ googleLogin.addEventListener("click", async () => {
 });
 
 accountButtons.forEach(button => {
-    button.addEventListener("click", async () => {
+    button.addEventListener("click", () => {
         const focusTarget = mobileMenu.contains(button) ? menuButton : button;
-        if (mobileMenu.contains(button)) setMenuOpen(false);
         if (!currentUser) {
+            if (mobileMenu.contains(button)) setMenuOpen(false);
             openLoginWindow(focusTarget, accountError);
             return;
         }
+        const open = button.getAttribute("aria-expanded") !== "true";
+        closeAccountMenus();
+        button.setAttribute("aria-expanded", String(open));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+    });
+});
 
+document.querySelectorAll(".account-profile").forEach(button => {
+    button.addEventListener("click", () => {
+        location.href = (isPortuguese ? portugueseAccountUrl : englishAccountUrl).href;
+    });
+});
+
+document.querySelectorAll(".account-logout").forEach(button => {
+    button.addEventListener("click", async () => {
+        const accountButton = button.closest(".account-item").querySelector(".account-button");
+        const focusTarget = mobileMenu.contains(button) ? menuButton : accountButton;
+        closeAccountMenus();
+        if (mobileMenu.contains(button)) setMenuOpen(false);
         accountButtons.forEach(accountButton => { accountButton.disabled = true; });
         try {
             await signOutAccount(accountAuth);
@@ -333,8 +411,11 @@ async function setupAccount() {
                 savedNavbar.loggedIn && savedNavbar.admin;
             currentUser = user;
             accountError = "";
+            accountReady = true;
+            closeAccountMenus();
+            renderAccountPage();
             accountButtons.forEach(button => {
-                button.textContent = user ? "Logout" : "Login";
+                button.textContent = user ? text.account : "Login";
                 button.disabled = false;
             });
             if (user && !loginOverlay.hidden) closeLoginWindow();
@@ -368,6 +449,9 @@ async function setupAccount() {
             currentUser = null;
             accountAuth = null;
             accountError = text.sessionFailed;
+            accountReady = true;
+            closeAccountMenus();
+            renderAccountPage();
             accountButtons.forEach(button => {
                 button.textContent = "Login";
                 button.disabled = false;
@@ -386,6 +470,8 @@ async function setupAccount() {
         accountButtons.forEach(button => { button.textContent = "Login"; });
         accountAuth = null;
         accountError = text.setupFailed;
+        accountReady = true;
+        renderAccountPage();
         accountButtons.forEach(button => { button.disabled = false; });
         console.error("Não foi possível iniciar o login:", error);
     }
