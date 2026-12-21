@@ -36,6 +36,32 @@ Não guardes palavras-passe, chaves Stripe ou outros segredos nas notas.
 O painel permite criar, consultar e editar websites; a remoção ainda não está
 disponível.
 
+### Listagem de contas
+
+Em **Accounts**, o painel lista as contas do Firebase Authentication, mesmo
+quando ainda não têm telefone. A lista é carregada em páginas de 20 contas;
+o telefone vem de `accountProfiles`. O acesso passa pelo Worker, que exige
+simultaneamente um UID autorizado em `ADMIN_UIDS` e um token Firebase válido
+com permissão de leitura de `websites` nas regras do Firestore. Mantém essa
+permissão restrita aos administradores.
+
+Para ativar a listagem, configura no Worker:
+
+- `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_EMAIL` e o secret
+  `FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY` da mesma conta de serviço usada pelo
+  Worker para o Firestore.
+- `ADMIN_UIDS` com os UIDs dos administradores separados por vírgulas. Usa os
+  UIDs de **Authentication > Users**, não emails.
+- Na Google Cloud, concede à conta de serviço a permissão
+  `firebaseauth.users.get` para listar contas, além das permissões Firestore já
+  necessárias. Usa um papel personalizado mínimo, sem permissões para ler
+  hashes de palavras-passe nem gerir contas.
+
+Publica o Worker e o painel juntos. Confirma com uma conta administradora que
+os dados e a paginação funcionam; testa também que um utilizador normal e um
+pedido sem sessão não conseguem aceder a `/api/admin/accounts`. Cada página
+consulta até 20 perfis no Firestore e está sujeita às respetivas quotas.
+
 ### Telefone da conta
 
 O perfil guarda o número de contacto em `accountProfiles/{uid}`. Não é um

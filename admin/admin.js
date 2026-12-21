@@ -10,6 +10,11 @@ const websitesButton = document.getElementById("websites-button");
 const websitesSection = document.getElementById("websites-section");
 const websitesMessage = document.getElementById("websites-message");
 const websitesList = document.getElementById("websites-list");
+const accountsButton = document.getElementById("accounts-button");
+const accountsSection = document.getElementById("accounts-section");
+const accountsMessage = document.getElementById("accounts-message");
+const accountsList = document.getElementById("accounts-list");
+const accountsMore = document.getElementById("accounts-more");
 const createButton = document.getElementById("create-button");
 const createPanel = document.getElementById("create-panel");
 const formTitle = document.getElementById("form-title");
@@ -21,6 +26,8 @@ let sessionNumber = 0;
 let loadNumber = 0;
 let editingWebsite = null;
 let saving = false;
+let accountsLoadNumber = 0;
+let nextAccountsPage = "";
 
 function showMessage(element, message, isError = false) {
     element.textContent = message;
@@ -114,6 +121,21 @@ function renderWebsites(documents) {
     }
 }
 
+function renderAccounts(accounts) {
+    for (const account of accounts) {
+        const card = document.createElement("article");
+        const title = document.createElement("h3");
+        const details = document.createElement("dl");
+        card.className = "website-card";
+        details.className = "website-details";
+        title.textContent = account.name || "Nome não definido";
+        addDetail(details, "Email", account.email);
+        addDetail(details, "Telefone", account.phone);
+        card.append(title, details);
+        accountsList.append(card);
+    }
+}
+
 async function startAdmin() {
     if (Object.values(firebaseConfig).some(value => !value)) {
         showMessage(setupMessage, "O Firebase ainda não está configurado. Consulta as instruções em admin/README.md antes de utilizar o painel.", true);
@@ -150,6 +172,38 @@ async function startAdmin() {
             }
         }
 
+        async function loadAccounts(pageToken = "") {
+            const currentSession = sessionNumber;
+            const currentLoad = ++accountsLoadNumber;
+            accountsMore.disabled = true;
+            showMessage(accountsMessage, "A carregar contas...");
+            try {
+                const user = auth.currentUser;
+                if (!user) throw new Error("No active session");
+                const token = await user.getIdToken();
+                const endpoint = new URL("/api/admin/accounts", location.origin);
+                if (pageToken) endpoint.searchParams.set("pageToken", pageToken);
+                const response = await fetch(endpoint, { headers: { authorization: `Bearer ${token}` } });
+                if (!response.ok) throw new Error(`Account request failed (${response.status})`);
+                const result = await response.json();
+                if (!Array.isArray(result.accounts) || typeof result.nextPageToken !== "string") {
+                    throw new Error("Invalid accounts response");
+                }
+                if (currentSession !== sessionNumber || currentLoad !== accountsLoadNumber) return;
+                renderAccounts(result.accounts);
+                nextAccountsPage = result.nextPageToken;
+                accountsMore.hidden = !nextAccountsPage;
+                showMessage(accountsMessage, !accountsList.children.length && !nextAccountsPage ? "Ainda não existem contas." : "");
+            } catch (error) {
+                if (currentSession !== sessionNumber || currentLoad !== accountsLoadNumber) return;
+                console.error("Erro ao carregar contas:", error);
+                showMessage(accountsMessage, "Não foi possível carregar as contas. Confirma a sessão, a ligação e a configuração do servidor.", true);
+                accountsMore.hidden = false;
+            } finally {
+                if (currentSession === sessionNumber && currentLoad === accountsLoadNumber) accountsMore.disabled = false;
+            }
+        }
+
         onAuthStateChanged(auth, user => {
             sessionNumber += 1;
             setupMessage.hidden = true;
@@ -158,7 +212,18 @@ async function startAdmin() {
             logoutButton.hidden = !user;
             websitesSection.hidden = true;
             websitesButton.setAttribute("aria-expanded", "false");
+            accountsSection.hidden = true;
+            accountsButton.setAttribute("aria-expanded", "false");
+            accountsList.replaceChildren();
+            accountsMore.hidden = true;
+            accountsMore.disabled = false;
+            nextAccountsPage = "";
+            showMessage(accountsMessage, "");
             websitesList.replaceChildren();
+            accountsSection.hidden = true;
+            accountsList.replaceChildren();
+            accountsMore.hidden = true;
+            nextAccountsPage = "";
             websiteForm.reset();
             setCreateOpen(false);
             showMessage(websitesMessage, "");
@@ -203,10 +268,27 @@ async function startAdmin() {
         });
 
         websitesButton.addEventListener("click", () => {
+            accountsLoadNumber += 1;
+            accountsSection.hidden = true;
+            accountsButton.setAttribute("aria-expanded", "false");
             websitesSection.hidden = false;
             websitesButton.setAttribute("aria-expanded", "true");
             loadWebsites();
         });
+
+        accountsButton.addEventListener("click", () => {
+            loadNumber += 1;
+            websitesSection.hidden = true;
+            websitesButton.setAttribute("aria-expanded", "false");
+            accountsSection.hidden = false;
+            accountsButton.setAttribute("aria-expanded", "true");
+            accountsList.replaceChildren();
+            nextAccountsPage = "";
+            accountsMore.hidden = true;
+            loadAccounts();
+        });
+
+        accountsMore.addEventListener("click", () => loadAccounts(nextAccountsPage));
 
         createButton.addEventListener("click", () => {
             if (createPanel.hidden || editingWebsite) {

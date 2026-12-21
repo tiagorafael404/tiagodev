@@ -37,6 +37,9 @@
                 <button class="menu-button" id="websites-button" type="button" aria-controls="websites-section" aria-expanded="false">
                     <span>Websites</span><span aria-hidden="true">→</span>
                 </button>
+                <button class="menu-button" id="accounts-button" type="button" aria-controls="accounts-section" aria-expanded="false">
+                    <span>Accounts</span><span aria-hidden="true">→</span>
+                </button>
             </div>
 
             <section class="websites-section" id="websites-section" aria-labelledby="websites-title" hidden>
@@ -101,6 +104,17 @@
 
                 <p class="notice" id="websites-message" role="status"></p>
                 <div class="websites-list" id="websites-list"></div>
+            </section>
+            <section id="accounts-section" aria-labelledby="accounts-title" hidden>
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">Utilizadores</p>
+                        <h2 id="accounts-title">Accounts</h2>
+                    </div>
+                </div>
+                <p class="notice" id="accounts-message" role="status"></p>
+                <div class="websites-list" id="accounts-list"></div>
+                <button class="secondary-button accounts-more" id="accounts-more" type="button" hidden>Carregar mais</button>
             </section>
         </section>
     </main>

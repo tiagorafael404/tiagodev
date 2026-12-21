@@ -22,13 +22,13 @@ function base64url(bytes) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-async function firestoreToken(env) {
+async function firestoreToken(env, scope = FIRESTORE_SCOPE) {
   const now = Math.floor(Date.now() / 1000);
   const encode = value => base64url(new TextEncoder().encode(JSON.stringify(value)));
   const header = encode({ alg: 'RS256', typ: 'JWT' });
   const claims = encode({
     iss: env.FIREBASE_SERVICE_ACCOUNT_EMAIL,
-    scope: FIRESTORE_SCOPE,
+    scope,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600
@@ -51,6 +51,66 @@ async function firestoreToken(env) {
   const result = await response.json();
   if (!result.access_token) throw new Error('Firebase authentication returned no access token');
   return result.access_token;
+}
+
+async function listAccounts(request, env, url) {
+  const authorization = request.headers.get('authorization') || '';
+  if (!/^Bearer [^\s]{1,8192}$/.test(authorization)) {
+    return jsonResponse({ error: 'Inicia sessão como administrador.' }, 401);
+  }
+  if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT_EMAIL || !env.FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY || !env.ADMIN_UIDS) {
+    return jsonResponse({ error: 'A listagem de contas não está configurada.' }, 503);
+  }
+  let claims;
+  try {
+    const parts = authorization.slice(7).split('.');
+    if (parts.length !== 3) throw new Error('Invalid token');
+    claims = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+  } catch {
+    return jsonResponse({ error: 'Acesso reservado ao administrador.' }, 403);
+  }
+  const admins = env.ADMIN_UIDS.split(',').map(uid => uid.trim()).filter(Boolean);
+  if (!claims || typeof claims !== 'object' || typeof claims.sub !== 'string' || !admins.includes(claims.sub)
+      || claims.aud !== env.FIREBASE_PROJECT_ID
+      || claims.iss !== `https://securetoken.google.com/${env.FIREBASE_PROJECT_ID}`) {
+    return jsonResponse({ error: 'Acesso reservado ao administrador.' }, 403);
+  }
+  const pageToken = url.searchParams.get('pageToken') || '';
+  if (pageToken.length > 2048) return jsonResponse({ error: 'Página inválida.' }, 400);
+
+  // Firestore validates the Firebase token before the decoded UID is trusted.
+  const permission = await fetch(`${firestoreBase(env)}/websites?pageSize=1`, {
+    headers: { authorization }
+  });
+  if (permission.status === 401 || permission.status === 403) {
+    return jsonResponse({ error: 'Acesso reservado ao administrador.' }, 403);
+  }
+  if (!permission.ok) throw new Error(`Admin authorization check failed (${permission.status})`);
+
+  const token = await firestoreToken(env, `${FIRESTORE_SCOPE} https://www.googleapis.com/auth/identitytoolkit`);
+  const accountsUrl = new URL(`https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/accounts:batchGet`);
+  accountsUrl.searchParams.set('maxResults', '20');
+  accountsUrl.searchParams.set('fields', 'users(localId,displayName,email),nextPageToken');
+  if (pageToken) accountsUrl.searchParams.set('nextPageToken', pageToken);
+  const response = await fetch(accountsUrl, { headers: { authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(`Account listing failed (${response.status})`);
+  const result = await response.json();
+  if (result.users !== undefined && (!Array.isArray(result.users) || result.users.length > 20)) throw new Error('Invalid accounts response');
+  if (result.nextPageToken !== undefined && typeof result.nextPageToken !== 'string') throw new Error('Invalid accounts page token');
+  const accounts = await Promise.all((result.users || []).map(async user => {
+    if (typeof user.localId !== 'string' || !user.localId || user.localId.includes('/')) {
+      throw new Error('Invalid account ID');
+    }
+    const profile = await firestoreRequest(env, token, `/accountProfiles/${encodeURIComponent(user.localId)}`);
+    if (!profile.ok && profile.status !== 404) throw new Error(`Account profile read failed (${profile.status})`);
+    const data = profile.ok ? await profile.json() : null;
+    return {
+      name: typeof user.displayName === 'string' ? user.displayName : '',
+      email: typeof user.email === 'string' ? user.email : '',
+      phone: typeof data?.fields?.phone?.stringValue === 'string' ? data.fields.phone.stringValue : ''
+    };
+  }));
+  return jsonResponse({ accounts, nextPageToken: result.nextPageToken || '' });
 }
 
 function firestoreBase(env) {
@@ -416,6 +476,16 @@ async function recordLivePayment(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/admin/accounts') {
+      if (request.method !== 'GET') return jsonResponse({ error: 'Método não permitido.' }, 405);
+      try {
+        return await listAccounts(request, env, url);
+      } catch (error) {
+        console.error('Account listing failed:', error);
+        return jsonResponse({ error: 'Não foi possível carregar as contas.' }, 500);
+      }
+    }
 
     if (url.pathname === '/api/plans/checkout') {
       const origin = request.headers.get('origin');
