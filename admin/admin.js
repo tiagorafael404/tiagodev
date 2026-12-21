@@ -192,12 +192,14 @@ async function startAdmin() {
                 if (currentSession !== sessionNumber || currentLoad !== accountsLoadNumber) return;
                 renderAccounts(result.accounts);
                 nextAccountsPage = result.nextPageToken;
+                accountsMore.textContent = "Carregar mais";
                 accountsMore.hidden = !nextAccountsPage;
                 showMessage(accountsMessage, !accountsList.children.length && !nextAccountsPage ? "Ainda não existem contas." : "");
             } catch (error) {
                 if (currentSession !== sessionNumber || currentLoad !== accountsLoadNumber) return;
                 console.error("Erro ao carregar contas:", error);
                 showMessage(accountsMessage, "Não foi possível carregar as contas. Confirma a sessão, a ligação e a configuração do servidor.", true);
+                accountsMore.textContent = "Tentar novamente";
                 accountsMore.hidden = false;
             } finally {
                 if (currentSession === sessionNumber && currentLoad === accountsLoadNumber) accountsMore.disabled = false;

@@ -65,7 +65,8 @@ async function listAccounts(request, env, url) {
   try {
     const parts = authorization.slice(7).split('.');
     if (parts.length !== 3) throw new Error('Invalid token');
-    claims = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const bytes = Uint8Array.from(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+    claims = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     return jsonResponse({ error: 'Acesso reservado ao administrador.' }, 403);
   }
@@ -98,7 +99,8 @@ async function listAccounts(request, env, url) {
   if (result.users !== undefined && (!Array.isArray(result.users) || result.users.length > 20)) throw new Error('Invalid accounts response');
   if (result.nextPageToken !== undefined && typeof result.nextPageToken !== 'string') throw new Error('Invalid accounts page token');
   const accounts = await Promise.all((result.users || []).map(async user => {
-    if (typeof user.localId !== 'string' || !user.localId || user.localId.includes('/')) {
+    if (typeof user.localId !== 'string' || !user.localId || user.localId.includes('/')
+        || user.localId === '.' || user.localId === '..') {
       throw new Error('Invalid account ID');
     }
     const profile = await firestoreRequest(env, token, `/accountProfiles/${encodeURIComponent(user.localId)}`);
