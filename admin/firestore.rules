@@ -15,5 +15,13 @@ service cloud.firestore {
         && request.resource.data.phone.size() >= 3
         && request.resource.data.phone.size() <= 30;
     }
+    match /publicMessages/latest {
+      allow get: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['text'])
+        && request.resource.data.keys().hasAll(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 500;
+    }
   }
 }

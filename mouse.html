@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse | Tiago Rafael</title>
+    <link rel="icon" href="logo.ico" type="image/x-icon">
+    <link rel="stylesheet" href="shared-modals.css">
+    <link rel="stylesheet" href="mouse.css">
+</head>
+<body>
+    <script src="shared-modals.js"></script>
+    <main class="mouse-page">
+        <h1>Mouse</h1>
+        <p>Uma mensagem de cada vez, partilhada com todos.</p>
+        <section class="message-card" aria-labelledby="latest-title">
+            <h2 id="latest-title">Última mensagem</h2>
+            <p id="latest-message" aria-live="polite">A carregar...</p>
+        </section>
+        <form id="message-form">
+            <label for="message">Escreve uma mensagem</label>
+            <textarea id="message" maxlength="500" rows="5" required></textarea>
+            <p class="message-note">A mensagem é pública e substitui a anterior. Máximo de 500 caracteres.</p>
+            <button id="send-message" type="submit" disabled>Enviar mensagem</button>
+            <p id="message-status" role="status" aria-live="polite"></p>
+        </form>
+    </main>
+    <script type="module" src="mouse.js"></script>
+</body>
+</html>

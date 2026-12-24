@@ -36,6 +36,22 @@ Não guardes palavras-passe, chaves Stripe ou outros segredos nas notas.
 O painel permite criar, consultar e editar websites; a remoção ainda não está
 disponível.
 
+### Mensagem pública
+
+`mouse.html` mostra a última mensagem partilhada e permite que qualquer visitante
+a substitua, sem iniciar sessão. Para ativar a página, acrescenta a regra
+`publicMessages/latest` de `firestore.rules` às regras publicadas, preservando
+as restantes regras e o UID real do administrador. Publica-as na consola
+Firebase e confirma no simulador que apenas esse documento pode ser lido ou
+escrito publicamente, que a listagem e eliminação são bloqueadas e que textos
+vazios ou com mais de 500 caracteres são rejeitados.
+
+As mensagens são públicas e não são moderadas. Qualquer pessoa pode sobrescrevê-las
+ou gerar tráfego e custos no Firestore; as regras não limitam a frequência dos
+pedidos. Avalia a proteção contra abuso e os custos antes de publicar. O documento
+contém apenas a mensagem atual; backups ou configurações de histórico do Firestore
+podem conservar versões anteriores.
+
 ### Listagem de contas
 
 Em **Accounts**, o painel lista as contas do Firebase Authentication, mesmo
