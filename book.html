@@ -210,8 +210,68 @@
         }
 
         .book-section {
+            position: relative;
             margin-bottom: 24px;
-            scroll-margin-top: 20px;
+            scroll-margin-top: 76px;
+        }
+
+        .book-current-topic {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            z-index: 20;
+            display: flex;
+            width: max-content;
+            min-height: 52px;
+            max-width: calc(100vw - 32px);
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border: 2px solid #68748a;
+            border-radius: 999px;
+            background: rgba(23, 26, 34, 0.94);
+            box-shadow: 0 8px 24px rgba(26, 32, 44, 0.24);
+            color: #fff;
+            font-size: clamp(16px, 2.2vw, 20px);
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -6px);
+            transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+            visibility: hidden;
+        }
+
+        .book-current-topic.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+            visibility: visible;
+        }
+
+        .book-section-next {
+            position: absolute;
+            top: 0;
+            right: -24px;
+            bottom: 0;
+            z-index: 1;
+            display: flex;
+            width: 18px;
+            align-items: stretch;
+            justify-content: center;
+            padding: 18px 7px;
+            border-radius: 8px;
+        }
+
+        .book-section-next span {
+            width: 2px;
+            border-radius: 2px;
+            background: #aeb8c9;
+        }
+
+        .book-section-next:hover span {
+            background: #3156a8;
         }
 
         .book-section h2 {
@@ -440,6 +500,10 @@
                 margin: 0;
             }
 
+            .book-current-topic {
+                display: none;
+            }
+
             .book-hero,
             .book-section,
             .book-toc {
@@ -481,10 +545,12 @@
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
+            .book-current-topic { transition: none; }
         }
     </style>
 </head>
 <body>
+    <div id="book-current-topic" class="book-current-topic" aria-live="polite" aria-atomic="true" aria-hidden="true"></div>
     <main class="book-page">
         <a class="book-back" href="/admin/">Voltar ao painel admin</a>
 
@@ -533,6 +599,7 @@
 
         <div class="book-content">
         <section class="book-section" id="arquitetura">
+            <a class="book-section-next" href="#estrutura" aria-label="Descer para Estrutura de pastas e ficheiros"><span aria-hidden="true"></span></a>
             <h2>1. Como o sistema funciona</h2>
             <p>O painel é uma aplicação estática; a autorização e as alterações aos dados acontecem no servidor, não no HTML.</p>
             <pre><code>Navegador
@@ -546,7 +613,7 @@
                 O endpoint <code>GET /products</code> devolve os items públicos do D1. A compra envia IDs/quantidades
                 para o Worker, que procura os preços atuais no catálogo e cria a sessão Stripe. Um webhook assinado
                 regista a compra paga em D1. Os pedidos de gestão usam <code>Authorization: Bearer ID_TOKEN</code> e
-                passam por <code>authorizeAdmin()</code> no <code>worker.js</code>.
+                passam por <code>authorizeAdmin()</code> no <a href="worker.js">worker.js</a>.
             </p>
             <div class="book-danger">
                 <strong>Limite importante do sistema atual:</strong> os ficheiros HTML em <code>/admin/</code> são
@@ -565,6 +632,7 @@
         </section>
 
         <section class="book-section" id="estrutura">
+            <a class="book-section-next" href="#github-pages" aria-label="Descer para Publicar no Cloudflare"><span aria-hidden="true"></span></a>
             <h2>2. Estrutura de pastas e ficheiros</h2>
             <p>Começa por organizar o projeto em três partes: páginas e scripts na raiz, painel em <code>admin/</code> e imagens de produtos em <code>p/</code>. As migrations ficam em <code>migrations/</code> e o Worker na raiz.</p>
             <details>
@@ -630,7 +698,7 @@
                         <tr><td><a href="cloudflare.js">cloudflare.js</a></td><td>Cliente de checkout: envia item/carrinho e ID token, sem guardar a chave Stripe.</td></tr>
                         <tr><td><a href="orders.js">orders.js</a></td><td>Mostra ao utilizador autenticado apenas as encomendas da sua conta.</td></tr>
                         <tr><td><a href="order-details.js">order-details.js</a></td><td>Carrega o detalhe de uma encomenda pertencente ao utilizador autenticado.</td></tr>
-                        <tr><td><code>worker.js</code></td><td>Autorização, regras de validação, D1 e operações do GitHub API.</td></tr>
+                        <tr><td><a href="worker.js">worker.js</a></td><td>Autorização, regras de validação, D1 e operações do GitHub API.</td></tr>
                         <tr><td><a href="wrangler.toml">wrangler.toml</a></td><td>Nome do Worker, variáveis públicas e ligação à base D1.</td></tr>
                     </tbody>
                 </table>
@@ -643,12 +711,13 @@
         </section>
 
         <section class="book-section" id="github-pages">
+            <a class="book-section-next" href="#firebase" aria-label="Descer para Firebase Auth e Firestore"><span aria-hidden="true"></span></a>
             <h2>3. Publicar o site no Cloudflare</h2>
             <p><strong>Objetivo:</strong> guardar o código no GitHub e publicar o site e o Worker no Cloudflare. O GitHub é o repositório; o Cloudflare serve a aplicação aos visitantes.</p>
             <h3>Passo a passo</h3>
             <ol>
                 <li><strong>No GitHub:</strong> cria ou escolhe o repositório e envia os ficheiros do site. Confirma qual é a branch de produção, por exemplo <code>main</code>.</li>
-                <li><strong>No projeto:</strong> configura o <code>wrangler.jsonc</code> com o nome do Worker, o ficheiro <code>worker.js</code> e a pasta de assets. Se os ficheiros públicos estiverem na raiz, usa <code>.assetsignore</code> como lista de exclusão para impedir a publicação de ficheiros internos; confirma as novas exclusões sempre que adicionares ficheiros ao projeto.</li>
+                <li><strong>No projeto:</strong> configura o <code>wrangler.toml</code> com o nome do Worker, o ficheiro <code>worker.js</code> e a pasta de assets. Se os ficheiros públicos estiverem na raiz, usa <code>.assetsignore</code> para impedir a publicação de ficheiros internos. O ficheiro deste projeto usa uma lista de inclusão: acrescenta aí novos ficheiros públicos criados na raiz.</li>
                 <li><strong>Escolhe um método de publicação:</strong> podes ligar o repositório GitHub a <strong>Workers Builds</strong> para publicar automaticamente em cada push, ou publicar manualmente pelo terminal do VS Code com Wrangler (passos abaixo). Evita manter dois processos a publicar o mesmo Worker sem saber qual é a fonte de verdade.</li>
                 <li><strong>Antes de mudar o domínio:</strong> abre o endereço <code>workers.dev</code> e confirma que as páginas, imagens e funcionalidades necessárias funcionam.</li>
                 <li><strong>Quando estiver pronto:</strong> adiciona o domínio em <strong>Workers &amp; Pages → Worker → Settings → Domains &amp; Routes</strong> e segue as instruções do Cloudflare. Verifica também <code>www</code>, HTTPS e eventuais registos de email antes de alterar o DNS.</li>
@@ -657,36 +726,74 @@
             <h3>Editar o Worker no VS Code e publicar com Wrangler</h3>
             <p>
                 O VS Code não edita diretamente o Worker que está na Cloudflare. Edita o ficheiro local do projeto
-                e o Wrangler envia essa versão para a Cloudflare. Neste projeto, o ficheiro de entrada
-                <code>worker.js</code> é indicado por <code>"main": "worker.js"</code> em
-                <code>wrangler.jsonc</code>. Não copies o <code>worker.js</code> público do Vazerk para o
+                e o Wrangler envia essa versão para a Cloudflare. Neste projeto, o ficheiro de entrada é
+                <a href="worker.js">worker.js</a> e <a href="wrangler.toml">wrangler.toml</a> indica
+                <code>main = "worker.js"</code>. Não copies o <code>worker.js</code> público do Vazerk para o
                 TiagoDev: usa o código do repositório do TiagoDev, porque as rotas, domínios e recursos são próprios
                 de cada site.
             </p>
             <ol>
-                <li><strong>Abre a pasta certa:</strong> no VS Code escolhe <strong>File → Open Folder</strong> e abre a raiz do repositório do TiagoDev — a pasta que contém o <code>worker.js</code> e o <code>wrangler.jsonc</code> desse site. Se já existe um repositório com o código do TiagoDev, continua a usá-lo; não abras a pasta do Vazerk por engano.</li>
+                <li><strong>Abre a pasta certa:</strong> no VS Code escolhe <strong>File → Open Folder</strong> e abre a raiz do repositório do TiagoDev — a pasta que contém o <code>worker.js</code> e o <code>wrangler.toml</code> desse site. Se já existe um repositório com o código do TiagoDev, continua a usá-lo; não abras a pasta do Vazerk por engano.</li>
                 <li><strong>Instala o Wrangler no projeto:</strong> instala Node.js e npm, abre o terminal integrado do VS Code na raiz do projeto e executa <code>npm install --save-dev wrangler</code>. Isto regista a ferramenta no projeto e evita depender de uma instalação global.</li>
                 <li><strong>Autentica a conta correta:</strong> executa <code>npx wrangler login</code> e, no browser que abrir, entra na conta Cloudflare do TiagoDev e autoriza o acesso. Se o Wrangler estiver autenticado na conta errada, executa primeiro <code>npx wrangler logout</code>. Depois executa <code>npx wrangler whoami</code> para confirmar a sessão. Se usares várias contas nesta máquina, consulta também a documentação de <a href="https://developers.cloudflare.com/workers/wrangler/profiles/">perfis Wrangler</a>.</li>
                 <li><strong>Se o código só existe no Dashboard:</strong> numa pasta de projeto própria, executa <code>npx wrangler init --from-dash __WORKER_NAME__</code> para obter uma cópia inicial do Worker existente. Confirma o nome e a conta; esta importação não mantém os ficheiros sincronizados com alterações futuras feitas no Dashboard. Depois, guarda a cópia no repositório do TiagoDev e passa a editar essa fonte local.</li>
-                <li><strong>Confirma o <code>wrangler.jsonc</code> do TiagoDev:</strong> define o nome real do Worker e <code>"main": "worker.js"</code>. Preenche <code>"account_id"</code> com o ID da conta Cloudflare do TiagoDev, obtido no Dashboard. Confirma também que cada binding aponta para os recursos do TiagoDev — não reutilizes IDs do Vazerk.</li>
+                <li><strong>Confirma o <code>wrangler.toml</code> do TiagoDev:</strong> define o nome real do Worker e <code>main = "worker.js"</code>. Preenche <code>account_id</code> com o ID da conta Cloudflare do TiagoDev, obtido no Dashboard. Confirma também que cada binding, como D1 e assets, aponta para os recursos do TiagoDev — não reutilizes IDs do Vazerk.</li>
             </ol>
-            <pre><code>{
-  "name": "<span class="placeholder">__TIAGODEV_WORKER_NAME__</span>",
-  "main": "worker.js",
-  "account_id": "<span class="placeholder">__CLOUDFLARE_ACCOUNT_ID__</span>"
-}</code></pre>
+            <pre><code>name = "<span class="placeholder">__TIAGODEV_WORKER_NAME__</span>"
+main = "worker.js"
+account_id = "<span class="placeholder">__CLOUDFLARE_ACCOUNT_ID__</span>"</code></pre>
             <p>Mantém neste ficheiro as restantes opções e bindings que o Worker precisa, como <code>compatibility_date</code>, D1 e assets.</p>
             <ol start="6">
                 <li><strong>Testa antes de publicar:</strong> executa <code>npx wrangler dev</code> para testar localmente e termina o servidor com <code>Ctrl+C</code>. Depois executa <code>npx wrangler deploy --dry-run</code>; este comando compila sem publicar. Corrige quaisquer erros antes de avançar.</li>
-                <li><strong>Configura os secrets no Worker/conta certos:</strong> por exemplo, executa <code>npx wrangler secret put ADMIN_UIDS</code> e introduz o valor pedido no terminal. Confirma previamente que o <code>name</code> e o <code>account_id</code> são os do TiagoDev. Este comando publica uma nova versão do Worker; se for produção, confirma o impacto antes de o executar. Nunca coloques secrets no JavaScript, no <code>wrangler.jsonc</code>, no Git ou numa conversa.</li>
-                <li><strong>Publica:</strong> executa <code>npx wrangler deploy</code> a partir da raiz do TiagoDev. O Wrangler usa o <code>worker.js</code> e o <code>wrangler.jsonc</code> locais; confirma o nome e o URL mostrados no resultado e testa esse Worker.</li>
+                <li><strong>Configura os secrets no Worker/conta certos:</strong> por exemplo, executa <code>npx wrangler secret put ADMIN_UIDS</code> e introduz o valor pedido no terminal. Confirma previamente que o <code>name</code> e o <code>account_id</code> são os do TiagoDev. Este comando publica uma nova versão do Worker; se for produção, confirma o impacto antes de o executar. Nunca coloques secrets no JavaScript, no <code>wrangler.toml</code>, no Git ou numa conversa.</li>
+                <li><strong>Publica:</strong> executa <code>npx wrangler deploy</code> a partir da raiz do TiagoDev. O Wrangler usa o <code>worker.js</code> e o <code>wrangler.toml</code> locais; confirma o nome e o URL mostrados no resultado e testa esse Worker.</li>
                 <li><strong>Nas alterações seguintes:</strong> edita o ficheiro local, revê com <code>git diff</code> e volta a executar <code>npx wrangler deploy</code>. Se escolheste Workers Builds, em vez disso faz push para a branch ligada e acompanha o deploy no Dashboard.</li>
             </ol>
             <div class="book-danger">
                 Antes de cada deploy, confirma o <code>name</code> e o <code>account_id</code> no
-                <code>wrangler.jsonc</code>. Um deploy publica o código local no Worker indicado por essa configuração;
+                <code>wrangler.toml</code>. Um deploy publica o código local no Worker indicado por essa configuração;
                 não copia automaticamente configurações, bindings ou secrets entre contas.
             </div>
+            <p>
+                A cache <code>.wrangler/cache/wrangler-account.json</code> é local e não é necessária para o site
+                funcionar nem para publicar o código; o Wrangler pode voltar a criá-la. Mantém <code>.wrangler/</code>
+                fora do Git e não edites nem publiques o seu conteúdo. Atenção: outras subpastas, como
+                <code>.wrangler/state/</code>, podem guardar dados de testes locais; não apagues a pasta toda se
+                quiseres preservar esses dados.
+            </p>
+            <h3>GitHub + Cloudflare + Worker: o que fazer e o que evitar</h3>
+            <p>Regra simples: <strong>escolhe um único caminho de publicação</strong> e usa-o sempre.</p>
+            <div class="book-danger">
+                <strong>O que NÃO fazer</strong>
+                <ul>
+                    <li>Não criar um token Cloudflare (<code>CLOUDFLARE_API_TOKEN</code>) nem guardá-lo no GitHub. Não é preciso neste método, e é um segredo com acesso à tua conta.</li>
+                    <li>Não criar um workflow em <code>.github/workflows</code> para publicar o Worker. Sem o segredo, falha a cada push. Se existir um assim, apaga-o.</li>
+                    <li>Não ter dois métodos a publicar o mesmo Worker (GitHub Actions, Workers Builds e Wrangler). Um sobrescreve o outro.</li>
+                    <li>Não copiar o <code>worker.js</code>, o <code>wrangler.toml</code>, IDs de contas ou bases de dados de outro site.</li>
+                    <li>Não colar o código à mão no Dashboard. Fica diferente do repositório e é perdido no próximo deploy.</li>
+                    <li>Não apagar nem desinstalar a app "Cloudflare Workers &amp; Pages" no GitHub só para corrigir um aviso. Pode afetar outros projetos.</li>
+                    <li>Não deixar um assistente (Copilot) criar tokens ou segredos por ti. Não lhe peças nem lhe dês chaves.</li>
+                    <li>Não publicar sem confirmar <code>name</code> e <code>account_id</code>.</li>
+                </ul>
+            </div>
+            <div class="book-warning">
+                <strong>O que fazer</strong>
+                <ol>
+                    <li>Edita o <code>worker.js</code> local, no repositório do projeto certo.</li>
+                    <li>Confirma que o <code>wrangler.toml</code> (ou <code>wrangler.jsonc</code>) tem <code>main = "worker.js"</code>, o <code>name</code> igual ao do Worker no Cloudflare e a pasta de assets.</li>
+                    <li>Corre <code>npx wrangler whoami</code> para ver a conta e <code>npx wrangler deploy --dry-run</code> para testar sem publicar.</li>
+                    <li>Publica com <code>npx wrangler deploy</code>, ou liga o GitHub em <strong>Worker → Settings → Builds</strong> e faz push.</li>
+                    <li>Testa as rotas do Worker (por exemplo, <code>/health</code>) no endereço <code>workers.dev</code> e no domínio.</li>
+                    <li>Guarda no Git com <code>git add</code>, <code>git commit</code> e <code>git push</code>.</li>
+                    <li>Se o Cloudflare disser "disconnected" em Builds, clica em <strong>Manage</strong> e confirma que a app está instalada <em>e</em> autorizada para esse repositório.</li>
+                </ol>
+            </div>
+            <p>
+                <strong>Sintomas comuns:</strong> o Dashboard mostra "New deployment" em vez de "Edit code" quando o Worker
+                não tem código editável no Dashboard: é normal, edita no VS Code. Se <code>/health</code> dá 404, a versão ativa
+                não tem o código do <code>worker.js</code> (ficheiro de entrada em falta no <code>wrangler</code>).
+                Se o GitHub Actions falha por falta de segredo, apaga o workflow.
+            </p>
             <div class="book-warning">
                 <strong>Loja em funcionamento?</strong> Não mudes o domínio antes de testar a nova publicação.
                 O GitHub Pages não permite usá-lo para alojar uma loja de comércio eletrónico.
@@ -694,6 +801,7 @@
         </section>
 
         <section class="book-section" id="firebase">
+            <a class="book-section-next" href="#cloudflare" aria-label="Descer para Worker, D1 e migrations"><span aria-hidden="true"></span></a>
             <h2>4. Firebase Auth e Firestore</h2>
             <p><strong>Objetivo:</strong> permitir que os clientes iniciem sessão e, se necessário, guardar o carrinho no Firestore.</p>
             <h3>Configurar o login</h3>
@@ -791,6 +899,7 @@ service cloud.firestore {
         </section>
 
         <section class="book-section" id="cloudflare">
+            <a class="book-section-next" href="#payments" aria-label="Descer para Stripe Checkout e histórico de compras"><span aria-hidden="true"></span></a>
             <h2>5. Cloudflare Worker, D1 e migrations</h2>
             <p><strong>Objetivo:</strong> criar uma base de dados para produtos e encomendas e ligá-la ao Worker da nova loja.</p>
             <h3>Variáveis e bindings do Vazerk</h3>
@@ -799,14 +908,17 @@ service cloud.firestore {
                 <table>
                     <thead><tr><th>Runtime variable ou secret</th><th>Para que serve</th><th>Sem ele</th></tr></thead>
                     <tbody>
-                        <tr><td><code>ADMIN_UIDS</code></td><td>Identifica os administradores.</td><td>As funções de administração ficam inacessíveis.</td></tr>
+                        <tr><td><code>ADMIN_UIDS</code></td><td>Lista os UIDs Firebase autorizados a administrar; ver <a href="#uids">acesso por UID admin</a>.</td><td>As funções de administração ficam inacessíveis.</td></tr>
                         <tr><td><code>FIREBASE_PROJECT_ID</code></td><td>Identifica o projeto Firebase do Vazerk.</td><td>Falham a autenticação no Worker e a limpeza automática do carrinho.</td></tr>
+                        <tr><td><code>FIREBASE_PROJECT_ID_2</code></td><td>Identifica o projeto Firebase associado a <code>rafapage.com</code>.</td><td>O Worker não consegue validar utilizadores desse site.</td></tr>
                         <tr><td><code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code></td><td>Identifica a conta de serviço usada na limpeza.</td><td>A limpeza automática não acede ao Firestore.</td></tr>
                         <tr><td><code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code></td><td>Autentica essa conta de serviço.</td><td>A limpeza automática não acede ao Firestore.</td></tr>
                         <tr><td><code>STRIPE_ELEMENTS_ENABLED</code></td><td>Ativa o pagamento Elements no site.</td><td>O checkout usa a página alojada na Stripe.</td></tr>
                         <tr><td><code>STRIPE_PUBLISHABLE_KEY</code></td><td>Inicializa a Stripe no pagamento Elements.</td><td>Com Elements ativo, não é possível iniciar o checkout.</td></tr>
                         <tr><td><code>stripe_secret_key</code></td><td>Permite ao Worker criar e verificar pagamentos na Stripe; usar este nome também nos futuros sites.</td><td>O checkout e a verificação de pagamentos falham.</td></tr>
+                        <tr><td><code>rafapage</code></td><td>Chave Stripe usada pelo site <code>rafapage.com</code>.</td><td>O checkout Stripe desse site falha.</td></tr>
                         <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Confirma que as notificações de pagamento vêm da Stripe.</td><td>As notificações são recusadas e as encomendas não são registadas pelo webhook.</td></tr>
+                        <tr><td><code>GITHUB_TOKEN</code></td><td>Permite ao Worker gerir imagens no repositório GitHub.</td><td>O envio e a remoção de imagens falham.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -819,7 +931,62 @@ service cloud.firestore {
                     </tbody>
                 </table>
             </div>
-            <p>Não partilhes os valores dos secrets nem os coloques no código.</p>
+            <p>
+                O nome tem de corresponder exatamente ao que aparece no código. Um valor público de configuração
+                pode ficar em <code>[vars]</code> no <code>wrangler.toml</code>; chaves privadas e tokens são
+                <strong>secrets</strong> e não devem ficar nesse ficheiro.
+            </p>
+            <h4>Encontrar os valores Firebase e configurar a conta de serviço</h4>
+            <ol>
+                <li>
+                    No Firebase Console, seleciona o projeto certo e abre a roda dentada →
+                    <strong>Project settings → General</strong>. Copia o <strong>Project ID</strong> para
+                    <code>FIREBASE_PROJECT_ID</code>. Para <code>rafapage.com</code>, o código espera
+                    <code>FIREBASE_PROJECT_ID_2</code>. O ID tem de corresponder ao projeto usado pelo site e pela
+                    conta de serviço; a limpeza automática atual usa <code>FIREBASE_PROJECT_ID</code>, enquanto
+                    <code>FIREBASE_PROJECT_ID_2</code> identifica o projeto de autenticação do segundo site. Não uses
+                    o nome visível do projeto nem o <code>apiKey</code> do Firebase Web.
+                </li>
+                <li>
+                    Para a limpeza automática do carrinho, na Google Cloud Console seleciona esse mesmo projeto e abre
+                    <strong>IAM &amp; Admin → Service Accounts</strong>. Cria uma conta de serviço dedicada. Abre-a,
+                    vai a <strong>Keys → Add key → Create new key → JSON</strong> e guarda o ficheiro descarregado
+                    fora do repositório. O ficheiro, muitas vezes chamado
+                    <code>firebase-adminsdk-....json</code>, é uma credencial privada.
+                </li>
+                <li>
+                    Na página da conta de serviço, copia o email do campo <code>client_email</code> para
+                    <code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code> e o conteúdo completo do campo
+                    <code>private_key</code> para <code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code>. Copia apenas
+                    o valor, sem as aspas JSON. O Worker aceita os caracteres <code>\n</code> tal como aparecem
+                    nesse campo.
+                </li>
+                <li>
+                    Em <strong>IAM &amp; Admin → IAM</strong> do mesmo projeto, concede à conta de serviço apenas
+                    o papel <strong>Cloud Datastore User</strong> (<code>roles/datastore.user</code>). É o acesso
+                    usado para consultar e atualizar documentos do Firestore pela limpeza. O Admin SDK contorna as
+                    Firestore Security Rules, por isso essas regras não substituem o papel IAM; não concedas
+                    <strong>Owner</strong> nem <strong>Editor</strong>. Confirma também que a base Firestore existe.
+                </li>
+            </ol>
+            <p>
+                No Cloudflare Dashboard, abre <strong>Workers &amp; Pages → o Worker → Settings → Variables and
+                Secrets</strong> e adiciona os dois valores Firebase como <strong>Secret</strong>. Também podes
+                executar <code>npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_EMAIL</code> e
+                <code>npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code>; o terminal pede o valor
+                sem o guardar na linha de comando. Depois de guardar os valores, mantém o JSON protegido e nunca o
+                coloques no Git, em screenshots ou em mensagens. Se a chave tiver sido publicada ou partilhada,
+                apaga/revoga essa chave na conta de serviço, gera outra e substitui os secrets.
+            </p>
+            <h4>Adicionar secrets ao Worker</h4>
+            <p>
+                Para cada segredo, usa o botão para adicionar um <strong>Secret</strong> no Dashboard ou o comando
+                <code>npx wrangler secret put NOME_EXATO</code> no terminal. Cola o valor quando o Wrangler o pedir;
+                não escrevas o valor depois do nome do comando. O Wrangler associa o secret ao Worker/ambiente em que
+                estás autenticado. <code>npx wrangler secret list</code> confirma os nomes guardados sem mostrar os
+                valores. As variáveis públicas, como <code>FIREBASE_PROJECT_ID</code>, podem ser configuradas em
+                <code>[vars]</code> no <code>wrangler.toml</code>.
+            </p>
             <h3>5.1 Criar a D1 e ligar o binding</h3>
             <ol>
                 <li>No terminal, inicia sessão no Cloudflare e cria a base com os comandos abaixo.</li>
@@ -848,6 +1015,20 @@ database_id = "<span class="placeholder">__D1_DATABASE_ID__</span>"</code></pre>
             </p>
 
             <h3>5.2 Preparar as migrations</h3>
+            <p>
+                Pensa nas migrations como instruções versionadas para criar ou alterar as tabelas da D1. O Worker
+                precisa dessas tabelas, mas o deploy do código não as cria nem as atualiza automaticamente. O Wrangler
+                regista quais instruções já foram aplicadas: mantém os ficheiros no Git, aplica-os pela ordem e, depois
+                de uma migration chegar à base remota, não a edites para tentar alterar a base — cria a próxima
+                migration numerada. O sufixo <code>--remote</code> significa que o comando atua na D1 real da Cloudflare.
+            </p>
+            <p>
+                Neste projeto, <code>0001</code> cria a estrutura das encomendas, <code>0002</code> cria produtos
+                (e inclui dados de exemplo do Vazerk), <code>0003</code> e <code>0004</code> acrescentam sequências
+                para imagens e IDs, <code>0005</code> acrescenta dados do comprador às encomendas e <code>0006</code>
+                cria estado para a limpeza do carrinho. Aplica apenas as migrations correspondentes às funcionalidades
+                que vais usar e confirma sempre que apontam para a D1 certa.
+            </p>
             <p>
                 Para um Worker apenas de catálogo/admin, a base precisa pelo menos das tabelas <code>products</code>,
                 <code>product_image_sequence</code>, <code>product_id_sequence</code> e
@@ -887,8 +1068,7 @@ npx wrangler d1 migrations list <span class="placeholder">__D1_DATABASE_NAME__</
             </p>
             <ol>
                 <li>Aplica a migration <a href="migrations/0006_create_cart_cleanup_state.sql">0006_create_cart_cleanup_state.sql</a> à D1 existente antes de publicar o Worker.</li>
-                <li>Na Google Cloud Console, no projeto Firebase do Vazerk, cria uma conta de serviço dedicada e atribui-lhe o papel <strong>Cloud Datastore User</strong>. Este acesso contorna as regras do Firestore e permite ler e alterar dados da base; protege a conta e a respetiva chave.</li>
-                <li>Cria uma chave JSON para essa conta e, no painel do Worker na Cloudflare, adiciona dois <strong>secrets</strong>: <code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code> com <code>client_email</code> e <code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code> com <code>private_key</code>. Não coloques a chave no código, no Git ou em conversas. O texto <code>\n</code> da chave JSON também é aceite.</li>
+                <li>Segue os passos acima para criar a conta de serviço, conceder o papel mínimo e adicionar os secrets <code>FIREBASE_SERVICE_ACCOUNT_EMAIL</code> e <code>FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY</code> ao Worker.</li>
                 <li>Confirma que o secret existente <code>stripe_secret_key</code> e <code>FIREBASE_PROJECT_ID</code> estão configurados. Publica o Worker e verifica os logs da execução agendada; a migração e os secrets não são criados automaticamente pelo deploy.</li>
             </ol>
             <p>
@@ -899,7 +1079,7 @@ npx wrangler d1 migrations list <span class="placeholder">__D1_DATABASE_NAME__</
 
             <h3>5.3 Adaptar o Worker ao novo site</h3>
             <p>
-                <strong>Onde editar:</strong> no VS Code, abre o ficheiro <code>worker.js</code> que está
+                <strong>Onde editar:</strong> no VS Code, abre o ficheiro <a href="worker.js">worker.js</a> que está
                 na pasta principal do projeto. Não fica no Firebase Console (Authentication ou Firestore), no
                 Cloudflare Dashboard nem em <a href="admin/items/items-api.js">items-api.js</a>.
             </p>
@@ -964,7 +1144,7 @@ const GITHUB_BRANCH = "main";</code></pre>
             <div class="book-warning">
                 O código de Worker antigo guardado em <code>bookextra.odg</code> serve como registo histórico, não como
                 implementação para copiar: não tinha allowlist de UIDs admin, aceitava uma origem CORS demasiado ampla
-                e lia o catálogo diretamente de <code>items.json</code>. Usa o <code>worker.js</code> atual
+                e lia o catálogo diretamente de <code>items.json</code>. Usa o <a href="worker.js">worker.js atual</a>
                 como referência e mantém a validação de origem, token, UID e dados no servidor.
             </div>
             <p>
@@ -979,6 +1159,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="payments">
+            <a class="book-section-next" href="#uids" aria-label="Descer para Acesso por UID de administrador"><span aria-hidden="true"></span></a>
             <h2>6. Stripe Checkout e histórico de compras</h2>
             <p>
                 Esta é a parte descrita nos capítulos <code>book1</code> e <code>book2</code> de
@@ -987,9 +1168,18 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
             </p>
             <h3>6.1 Preparar Stripe e o segredo do Worker</h3>
             <ol>
-                <li>Cria a conta Stripe e começa em modo de teste. Em Developers/Workbench, cria uma <strong>restricted API key</strong> com apenas as permissões necessárias para criar e consultar Checkout Sessions e ler os line items da sessão.</li>
+                <li>
+                    No Stripe Dashboard, ativa <strong>test mode</strong> e abre <strong>Developers → API keys</strong>.
+                    Copia a <strong>publishable key</strong> (<code>pk_test_...</code>) para
+                    <code>STRIPE_PUBLISHABLE_KEY</code> se usares Elements. Para o servidor, cria uma
+                    <strong>restricted key</strong> com as permissões <strong>Checkout Sessions: Read</strong> e
+                    <strong>Checkout Sessions: Write</strong>. A leitura é necessária para consultar sessões e
+                    line items; a escrita é necessária para criar sessões. Confirma os nomes na
+                    <a href="https://docs.stripe.com/keys/permissions-reference">referência oficial de permissões Stripe</a>.
+                    Não uses uma chave secreta completa se a restricted key servir.
+                </li>
                 <li>Em Stripe Settings → Payment methods, ativa os métodos que queres apresentar no Checkout. O Worker atual cria sessões em EUR e permite países definidos por <code>EUROPEAN_COUNTRIES</code>; adapta estes valores se a nova loja usar outra moeda ou destino.</li>
-                <li>Guarda a restricted API key como secret do Cloudflare Worker. Não a coloques em <code>cloudflare.js</code>, em HTML, em <code>wrangler.toml</code> ou no GitHub.</li>
+                <li>Guarda a restricted API key como secret do Cloudflare Worker com o nome exato <code>stripe_secret_key</code> (ou <code>rafapage</code> para o site <code>rafapage.com</code>). Não a coloques em <code>cloudflare.js</code>, em HTML, em <code>wrangler.toml</code> ou no GitHub.</li>
             </ol>
             <p>Para um Worker novo de um só site, uma configuração explícita pode ser:</p>
             <pre><code>const sites = {
@@ -1040,10 +1230,11 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
                 <li>Usa <code>https://<span class="placeholder">__WORKER_HOST__</span>/stripe-webhook</code> como URL. Usa o host <code>workers.dev</code> real ou o domínio API que configuraste.</li>
                 <li>Escolhe <strong>snapshot events</strong> se Stripe apresentar também a opção de thin events; o Worker espera o objeto padrão em <code>event.data.object</code>. Mantém a versão API testada pelo Worker e testa qualquer alteração de versão.</li>
                 <li>Subscreve <code>checkout.session.completed</code> e <code>checkout.session.async_payment_succeeded</code>.</li>
-                <li>Depois de criar o endpoint, copia o seu <strong>signing secret</strong> que começa por <code>whsec_</code> e guarda-o como Cloudflare Worker secret <code>STRIPE_WEBHOOK_SECRET</code>.</li>
+                <li>Guarda o endpoint e abre os detalhes do endpoint criado. Usa <strong>Reveal</strong> para mostrar o <strong>signing secret</strong> que começa por <code>whsec_</code>; este valor é gerado pela Stripe, não o inventes nem uses a API key. No Cloudflare Worker, adiciona-o como Secret com o nome exato <code>STRIPE_WEBHOOK_SECRET</code>.</li>
             </ol>
             <pre><code>npx wrangler secret put STRIPE_WEBHOOK_SECRET</code></pre>
             <p>
+                O comando pede o valor: cola o signing secret inteiro, incluindo <code>whsec_</code>, e confirma.
                 O signing secret é diferente da Stripe API key. O Worker verifica a assinatura HMAC e o timestamp
                 <code>Stripe-Signature</code>, ignora eventos de outros tipos e só grava a encomenda quando
                 <code>payment_status</code> é <code>paid</code> ou <code>no_payment_required</code> (Checkout gratuito).
@@ -1066,6 +1257,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="uids">
+            <a class="book-section-next" href="#frontend" aria-label="Descer para Montar as páginas admin"><span aria-hidden="true"></span></a>
             <h2>7. Acesso por UID de administrador</h2>
             <p><strong>Objetivo:</strong> permitir que apenas as contas escolhidas utilizem as APIs de administração.</p>
             <ol>
@@ -1117,6 +1309,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="frontend">
+            <a class="book-section-next" href="#create-edit" aria-label="Descer para Criar e editar items"><span aria-hidden="true"></span></a>
             <h2>8. Montar as páginas admin</h2>
             <p>
                 O painel é formado por ficheiros e pastas do site. A pasta das páginas de items é
@@ -1162,6 +1355,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="create-edit">
+            <a class="book-section-next" href="#images" aria-label="Descer para Como funcionam as imagens"><span aria-hidden="true"></span></a>
             <h2>9. Criar e editar items</h2>
             <h3>Campos e formato guardado</h3>
             <p>
@@ -1228,6 +1422,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="images">
+            <a class="book-section-next" href="#tokens" aria-label="Descer para Tokens, segredos e segurança"><span aria-hidden="true"></span></a>
             <h2>10. Como funcionam as imagens em /p</h2>
             <p><strong>Organização:</strong> cria uma pasta dentro de <code>p/</code> para cada ID de produto e guarda as imagens desse produto nessa pasta:</p>
             <pre><code>p/
@@ -1261,6 +1456,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="tokens">
+            <a class="book-section-next" href="#checklist" aria-label="Descer para Testes e publicação"><span aria-hidden="true"></span></a>
             <h2>11. Tokens, segredos e segurança</h2>
             <h3>Impedir a indexação das páginas admin</h3>
             <p>
@@ -1298,9 +1494,18 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
             </ol>
             <pre><code>npx wrangler secret put GITHUB_TOKEN</code></pre>
             <p>
-                Este token é usado pelo servidor para enviar novas imagens e apagar ficheiros antigos via GitHub API. Um token
-                clássico com acesso amplo ao utilizador não é necessário. Se a branch tiver regras que bloqueiam commits
-                diretos pela API, adapta o fluxo de publicação antes de usar uploads.
+                Em termos simples, o <code>GITHUB_TOKEN</code> é uma chave que permite ao Worker agir como um carregador
+                de imagens no repositório GitHub: envia novas imagens e apaga imagens antigas ou a pasta de imagens de
+                um produto através da API. Não serve para iniciar sessão no Wrangler nem para publicar o Worker na
+                Cloudflare.
+            </p>
+            <p>
+                Sem esse secret, o site continua a poder mostrar as imagens que já existem e o Worker pode continuar
+                a guardar alterações de texto do produto na D1. Mas o envio de imagens falha; a substituição ou remoção
+                de imagens pode falhar ao tentar limpar os ficheiros antigos; e a eliminação de produtos é recusada
+                porque também precisa de apagar as imagens no GitHub. Um token clássico com acesso amplo ao utilizador
+                não é necessário. Se a branch tiver regras que bloqueiam commits diretos pela API, adapta o fluxo de
+                publicação antes de usar uploads.
             </p>
             <div class="book-danger">
                 Não coloques tokens em comandos que ficam no histórico do terminal, screenshots, issues públicas ou pedidos
@@ -1310,6 +1515,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="checklist">
+            <a class="book-section-next" href="#terminal" aria-label="Descer para Comandos e pedidos ao Copilot"><span aria-hidden="true"></span></a>
             <h2>12. Testes e publicação</h2>
             <p>Antes de ligares o domínio ou aceitares pagamentos reais, percorre esta lista:</p>
             <ol>
@@ -1336,6 +1542,7 @@ npx wrangler tail <span class="placeholder">__WORKER_NAME__</span></code></pre>
         </section>
 
         <section class="book-section" id="terminal">
+            <a class="book-section-next" href="#placeholders" aria-label="Descer para Lista de valores para substituir"><span aria-hidden="true"></span></a>
             <h2>13. Comandos e pedidos ao Copilot</h2>
             <h3>Comandos de terminal (PowerShell)</h3>
             <pre><code># Clonar o repositório do novo site
@@ -1491,5 +1698,44 @@ Usa placeholders para os meus IDs e domínios e nunca peças nem escrevas secret
         </div>
         </div>
     </main>
+    <script>
+        (() => {
+            const indicator = document.getElementById("book-current-topic");
+            const sections = Array.from(document.querySelectorAll(".book-section"));
+            let updatePending = false;
+
+            const updateCurrentTopic = () => {
+                updatePending = false;
+                const threshold = Math.min(120, window.innerHeight * 0.25);
+                let activeSection = null;
+
+                for (const section of sections) {
+                    if (section.getBoundingClientRect().top <= threshold) {
+                        activeSection = section;
+                    } else {
+                        break;
+                    }
+                }
+
+                const heading = activeSection && activeSection.querySelector("h2");
+                const title = heading ? heading.textContent.trim() : "";
+                if (indicator.textContent !== title) {
+                    indicator.textContent = title;
+                }
+                indicator.classList.toggle("is-visible", Boolean(title));
+                indicator.setAttribute("aria-hidden", String(!title));
+            };
+
+            const scheduleUpdate = () => {
+                if (updatePending) return;
+                updatePending = true;
+                window.requestAnimationFrame(updateCurrentTopic);
+            };
+
+            window.addEventListener("scroll", scheduleUpdate, { passive: true });
+            window.addEventListener("resize", scheduleUpdate);
+            scheduleUpdate();
+        })();
+    </script>
 </body>
 </html>
