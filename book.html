@@ -635,6 +635,66 @@
             <a class="book-section-next" href="#github-pages" aria-label="Descer para Publicar no Cloudflare"><span aria-hidden="true"></span></a>
             <h2>2. Estrutura de pastas e ficheiros</h2>
             <p>Começa por organizar o projeto em três partes: páginas e scripts na raiz, painel em <code>admin/</code> e imagens de produtos em <code>p/</code>. As migrations ficam em <code>migrations/</code> e o Worker na raiz.</p>
+            <h3>Organização recomendada para outros sites</h3>
+            <p>
+                Para reconheceres os ficheiros facilmente em cada projeto, podes seguir a mesma organização do Vazerk.
+                Usa apenas as partes que o site realmente precisa: por exemplo, um site sem login não precisa de
+                Firebase, e um site sem base D1 não precisa de migrations.
+            </p>
+            <pre class="book-tree"><code>meu-site/
+├── index.html                 # página principal pública
+├── styles.css                 # estilos partilhados
+├── navbar.js                  # navegação e, se existir, estado de login
+├── shared-modals.js           # janelas partilhadas, se o site as usar
+├── firebase-config.js         # configuração pública Web, se usar Firebase
+├── worker.js                  # API no servidor, se o site precisar de Worker
+├── wrangler.toml              # configuração do Worker, se usar Wrangler
+├── .assetsignore              # ficheiros públicos permitidos neste modelo
+├── .gitignore                 # ficheiros locais e privados fora do Git
+├── firestore.rules            # regras, se usar Firestore
+├── migrations/                # alterações à D1, se usar base D1
+├── admin/                     # páginas de administração, se existirem
+│   ├── index.html
+│   └── items/                 # gestão de produtos, se existir
+├── p/                         # imagens de produtos, se existirem
+└── .wrangler/                 # dados locais gerados; não publicar no Git</code></pre>
+            <p>
+                <strong>O que fica na raiz?</strong> Neste modelo, ficheiros usados por várias páginas ficam na raiz:
+                <code>shared-modals.js</code> constrói janelas reutilizadas, <code>navbar.js</code> trata da navegação
+                e do login, e <code>firebase-config.js</code> fornece a configuração pública Firebase Web.
+                A lógica exclusiva de uma página ou secção fica junto dela, por exemplo em <code>admin/items/</code>.
+                A raiz é a pasta principal do projeto, não uma pasta chamada <code>raiz</code>.
+            </p>
+            <p>
+                <strong>Firebase na raiz ou em admin?</strong> Se o login for usado no site público e no painel,
+                coloca a configuração partilhada na raiz, como neste projeto. Se só o painel usar Firebase,
+                <code>admin/firebase-config.js</code> também é válido. A localização, por si só, não torna a
+                configuração privada: o browser tem de a receber para a usar.
+            </p>
+            <p>
+                <strong>Ao reutilizar o código:</strong> substitui a configuração Web e os URLs pelos do novo site.
+                Confirma que os caminhos nos HTML e imports apontam para os ficheiros existentes e que a configuração
+                Firebase e o SDK carregam antes do código que os usa. O Vazerk usa scripts normais e
+                <code>window.FirebaseConfig</code>; outro projeto pode usar módulos com <code>import</code> e
+                <code>export</code>. Não basta mover ou copiar um ficheiro entre os dois formatos sem adaptar os
+                consumidores. Para scripts partilhados, confirma também que cada página carrega os ficheiros de que precisa.
+            </p>
+            <p>
+                <strong>Servidor e base:</strong> <code>worker.js</code> trata os pedidos no servidor;
+                <code>wrangler.toml</code> identifica o Worker e os bindings; <code>migrations/</code> guarda
+                instruções para criar e atualizar tabelas D1. Não são os dados reais da base. Cria ou adapta as
+                migrations para o novo projeto e revê eventuais dados de exemplo antes de as aplicar.
+                <code>.wrangler/</code> é gerada localmente, pode conter dados de teste e deve ficar fora do Git.
+                <code>.vscode/launch.json</code>, se existir, configura o depurador e pode precisar de caminhos
+                diferentes em cada computador; não substitui a configuração do Worker.
+            </p>
+            <div class="book-warning">
+                A configuração Firebase Web não é uma chave privada de administrador. Nunca coloques ficheiros JSON
+                de contas de serviço, chaves privadas, tokens ou secrets no código, no Git ou na pasta publicada.
+                Guarda os secrets no Cloudflare Worker. Quando o site é servido a partir da raiz com
+                <code>.assetsignore</code>, revê a lista de ficheiros públicos para não publicar código interno ou
+                credenciais; <code>.gitignore</code> e <code>.assetsignore</code> têm funções diferentes.
+            </div>
             <details>
                 <summary>Ver exemplo completo da estrutura de pastas</summary>
             <pre class="book-tree"><code>site/
@@ -662,7 +722,8 @@
 │   ├── 0002_create_products.sql
 │   ├── 0003_create_product_image_sequence.sql
 │   ├── 0004_create_product_id_sequence.sql
-│   └── 0005_add_payment_buyer_details.sql
+│   ├── 0005_add_payment_buyer_details.sql
+│   └── 0006_create_cart_cleanup_state.sql
 ├── admin/
 │   ├── index.html             # entrada do painel
 │   ├── payments/
